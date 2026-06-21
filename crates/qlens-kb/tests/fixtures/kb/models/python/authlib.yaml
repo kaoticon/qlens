@@ -1,0 +1,41 @@
+# Breadcrumb: qlens-kb / models/python/authlib.yaml
+- functions:
+    OKPKey.generate_key:
+      implies: ed25519
+      operation: key_generation
+      params:
+      - closed_enum: true
+        enum_map:
+          Ed25519: ed25519
+          Ed448: ed448
+          X25519: x25519
+          X448: x448
+        index: 0
+        keyword: crv
+        optional: true
+        meaning: algorithm
+      - index: 0
+        keyword: crv
+        optional: true
+        meaning: curve
+      symbols:
+      - authlib.jose.OKPKey.generate_key
+      - authlib.jose.rfc8037.OKPKey.generate_key
+      - authlib.jose.rfc8037.okp_key.OKPKey.generate_key
+  library:
+    ecosystem: python
+    purl: pkg:pypi/authlib
+  maturity: stable
+  model: python-authlib-okp
+  refs:
+  - https://github.com/lepture/authlib/blob/549bda30e72d605673f065f4c44b2cead53c6621/authlib/jose/rfc8037/okp_key.py
+  required_module: authlib
+  tests:
+  - repo: https://github.com/lepture/authlib
+    commit: 549bda30e72d605673f065f4c44b2cead53c6621
+    path: tests/jose/test_jwk.py
+    span: L220-L220
+    symbol: authlib.jose.OKPKey.generate_key
+    expected_operation: key_generation
+    expected_algorithm: ed25519
+    source_sha256: sha256:c02bb2c6a25cbdbe80d1bb616e1a8d444b5469f7ed4084c503403135ce524c46

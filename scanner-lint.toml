@@ -1,0 +1,2442 @@
+# Breadcrumb: scanner-lint.toml — Scanner/KB boundary lint scope, rules, and allowlist.
+
+table_threshold = 4
+
+[scope]
+# Covers every production crate under crates/. `crates/qlens-scanner-lint` is the lint tool itself.
+crates = [
+  "crates/qlens-analysis/**",
+  "crates/qlens-cli/**",
+  "crates/qlens-core/**",
+  "crates/qlens-driver/**",
+  "crates/qlens-export/**",
+  "crates/qlens-frontend-common/**",
+  "crates/qlens-frontend-go/**",
+  "crates/qlens-frontend-js/**",
+  "crates/qlens-frontend-python/**",
+  "crates/qlens-ir/**",
+  "crates/qlens-kb/**",
+  "crates/qlens-policy/**",
+  "crates/qlens-purpose/**",
+  "crates/qlens-qlg/**",
+  "crates/qlens-remediate/**",
+  "crates/qlens-trust/**",
+]
+exclude = [
+  "**/tests/**",
+  "**/benches/**",
+  "**/examples/**",
+  "**/target/**",
+  # KB bundle/verification CLI maintenance tool rather than scanner or KB loader logic (see docs/design/kb-boundary.md).
+  "crates/qlens-kb-tool/src/main.rs",
+  # Verbatim third-party SPDX license list JSON schema (enumerates license IDs such as "OpenSSL").
+  "crates/qlens-export/src/spdx.schema.json",
+  # Verbatim third-party CycloneDX 1.7 cryptography-defs JSON schema (defines a "curves" property).
+  "crates/qlens-export/src/cryptography-defs.schema.json",
+]
+
+[kb_recipes]
+# Public IDs for standalone builds. Pass --recipes DIR to check additional
+# recipe and strategy IDs directly from a verified KB.
+rule = "recipe_id_literal"
+ids = [
+  "aes-cbc-iv",
+  "aes-gcm-nonce",
+  "cipher-use-random-iv",
+  "format-change",
+  "go-sha1-new-to-sha256",
+  "js-csprng-iv",
+  "js-sha1-to-sha256",
+  "py-hashlib-sha1",
+  "sha1-to-sha256",
+]
+
+[subjects]
+names = [
+  "registry_id",
+  "model_id",
+  "call_name",
+  "method_name",
+  "methods",
+  "method",
+  "type_name",
+  "symbol",
+  "purl",
+  "primitive",
+  "operation",
+  "name",
+  "func_name",
+  "key",
+  "algorithm",
+  "alg",
+  "id",
+]
+
+[enum_tables]
+paths = ["Ecosystem"]
+
+[kb_terms]
+min_method_len = 4
+min_type_len = 3
+ignore = [
+  "update",
+  "init",
+  "open",
+  "close",
+  "read",
+  "write",
+  "copy",
+  "clear",
+  "reset",
+  "name",
+  "type",
+  "mode",
+  "state",
+  "data",
+  "value",
+  "info",
+  "size",
+  "length",
+  "count",
+  "build",
+  "create",
+  "parse",
+  "format",
+  "encode",
+  "decode",
+  "load",
+  "store",
+  "save",
+  "check",
+  "start",
+  "stop",
+  "next",
+  "clone",
+  "from",
+  "into",
+  "with",
+  "finish",
+  "final",
+  "finalize",
+  "default",
+  "version",
+  "config",
+  "options",
+  "params",
+  "error",
+  "status",
+  "index",
+  "header",
+  "body",
+  "input",
+  "output",
+  "buffer",
+  "result",
+  "uint64",
+  "metadata",
+  "subject",
+  "option",
+  "make",
+  "parser",
+  "head",
+]
+
+[rules]
+# All regex rules compile case-insensitively by default. Use `{ patterns = [...], case_sensitive = true }` to opt out.
+calg_literal = [
+  "^calg:",
+]
+check_name_literal = [
+  '^qlens:[a-z0-9-]+$',
+]
+library_literal = [
+  # JCA / JSSE / JVM crypto ecosystems
+  'javax\.',
+  'java\.security',
+  'com\.google\.crypto',
+  'org\.bouncycastle',
+  'com\.nimbusds\.jose',
+  'nl\.altindag\.ssl',
+  'okhttp3\.ConnectionSpec',
+  # Go stdlib and x/crypto
+  'crypto/',
+  'golang\.org/x/crypto',
+  # Node / WebCrypto / JOSE
+  'node:',
+  'webcrypto',
+  'jose\.',
+  # Rust crates
+  '\bring::',
+  'aws_lc_rs',
+  'openssl',
+  'rustls',
+  'sha2::',
+  'hmac::',
+  'hpke::',
+  'rsa::',
+  'aead::',
+  'digest::',
+  'aes_gcm::',
+  'hkdf::',
+  'cbc::',
+  'ccm::',
+  'ctr::',
+  'dsa::',
+  'p256::',
+  'p384::',
+  'p521::',
+  'ed25519_dalek',
+  'x25519_dalek',
+  'chacha20poly1305',
+  # .NET / C#
+  'System\.Security',
+  'System\.Net\.',
+  'Org\.BouncyCastle',
+  'Microsoft\.AspNetCore\.Cryptography',
+  'Microsoft\.AspNetCore\.DataProtection',
+  'Microsoft\.IdentityModel',
+  # Python
+  'cryptography\.hazmat',
+  'hashlib',
+  # C / C++ APIs
+  '\bEVP_',
+  '\bSSL_',
+  '\bOPENSSL_',
+  '\bOSSL_',
+  'mbedtls_',
+  'wolfSSL',
+  '\bwc_',
+  'sodium',
+  'CryptoPP::',
+  'Botan::',
+  'oqs::',
+  # Configuration directive prefixes matched across config extractors
+  '^ssl_',
+  '^ssl-default-',
+  '^KexAlgorithms$',
+  '^HostKeyAlgorithms$',
+  '^PubkeyAcceptedAlgorithms$',
+  '^Groups$',
+  '^curves$',
+]
+
+# --- Scanner/KB Boundary Allowlist (see docs/design/kb-boundary.md) ---
+# Allowed categories:
+# - language_intrinsic
+# - language_semantics
+# - kb_symbol_syntax (grammar only: separators, generic brackets, wildcard syntax)
+# - kb_schema_key
+# - ecosystem_identifier
+# - calg_grammar
+# - wire_format
+# - packaging_metadata
+# - trust_verifier
+# Every justification must be at least 20 characters; stale entries fail `check`.
+
+[[allowlist]]
+path = "crates/qlens-kb/schema/recipe.schema.json"
+function = "<asset>"
+rule = "library_literal"
+literal = "openssl"
+category = "ecosystem_identifier"
+justification = "Configuration dialect enum value selecting the TLS config format, not a crypto API call."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/commonjs.rs"
+function = "<module>"
+rule = "library_literal"
+literal = "node:module.require"
+category = "language_intrinsic"
+justification = "Node.js CommonJS module loader runtime intrinsic identifier."
+
+[[allowlist]]
+path = "crates/qlens-analysis/src/binding.rs"
+function = "is_scalar_type"
+rule = "literal_table"
+literal = "bool | bytes | bytearray | complex | float | int | None | str"
+category = "language_semantics"
+justification = "Python built-in scalar type names used for language-scoped overload ranking."
+
+[[allowlist]]
+path = "crates/qlens-analysis/src/binding.rs"
+function = "is_scalar_type"
+rule = "literal_table"
+literal = "bool | byte | complex64 | complex128 | float32 | float64 | int | int8 | int16 | int32 | int64 | rune | string | uint | uint8 | uint16 | uint32 | uint64 | uintptr"
+category = "language_semantics"
+justification = "Go built-in scalar type names used for language-scoped overload ranking."
+
+[[allowlist]]
+path = "crates/qlens-analysis/src/binding.rs"
+function = "is_scalar_type"
+rule = "literal_table"
+literal = "bigint | BigInt | boolean | Boolean | null | number | Number | string | String | symbol | undefined"
+category = "language_semantics"
+justification = "JavaScript and TypeScript built-in scalar and boxed scalar type names for ranking."
+
+[[allowlist]]
+path = "crates/qlens-core/src/span.rs"
+function = "normalize_c12_segment"
+rule = "kb_term"
+literal = "root"
+category = "wire_format"
+justification = "Empty normalized path component in the canonical file identity format."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_metadata"
+rule = "kb_term"
+literal = "timestamp"
+category = "wire_format"
+justification = "CycloneDX creation time field populated from the document header."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/model/ids.rs"
+function = "schema_name"
+rule = "kb_term"
+literal = "Timestamp"
+category = "wire_format"
+justification = "JSON Schema definition name for the document timestamp value."
+
+[[allowlist]]
+path = "crates/qlens-trust/src/lib.rs"
+function = "from_str"
+rule = "kb_term"
+literal = "mldsa87"
+category = "trust_verifier"
+justification = "Detached post-quantum co-signature wire-format parser for QLens artifacts, not cryptographic API inference."
+
+[[allowlist]]
+path = "crates/qlens-trust/src/lib.rs"
+function = "from_str"
+rule = "kb_term"
+literal = "mldsa65"
+category = "trust_verifier"
+justification = "Detached post-quantum co-signature wire-format parser for QLens artifacts, not cryptographic API inference."
+
+[[allowlist]]
+path = "crates/qlens-analysis/src/decision.rs"
+function = "new"
+rule = "name_comparison"
+literal = "local_wrappers"
+category = "language_intrinsic"
+justification = "QLG evidence detail map key recording wrapper provenance, not a crypto API name."
+
+[[allowlist]]
+path = "crates/qlens-core/src/assets.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "certificate"
+category = "wire_format"
+justification = "Canonical QLG asset schema enum wire identifier matching a KB term by name."
+
+[[allowlist]]
+path = "crates/qlens-core/src/assets.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "client"
+category = "wire_format"
+justification = "Canonical QLG asset schema enum wire identifier matching a KB term by name."
+
+[[allowlist]]
+path = "crates/qlens-core/src/assets.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "dtls"
+category = "wire_format"
+justification = "Canonical QLG asset schema enum wire identifier matching a KB term by name."
+
+[[allowlist]]
+path = "crates/qlens-core/src/assets.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "server"
+category = "wire_format"
+justification = "Canonical QLG asset schema enum wire identifier matching a KB term by name."
+
+[[allowlist]]
+path = "crates/qlens-core/src/assets.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "ssh"
+category = "wire_format"
+justification = "Canonical QLG asset schema enum wire identifier matching a KB term by name."
+
+[[allowlist]]
+path = "crates/qlens-core/src/assets.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "tls"
+category = "wire_format"
+justification = "Canonical QLG asset schema enum wire identifier matching a KB term by name."
+
+[[allowlist]]
+path = "crates/qlens-core/src/calg.rs"
+function = "<module>"
+rule = "calg_literal"
+literal = "calg:"
+category = "calg_grammar"
+justification = "Canonical calg: URI scheme constant in the Calg parser and formatter."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "<module>"
+rule = "kb_term"
+literal = "curve"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "<module>"
+rule = "kb_term"
+literal = "hash"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "<module>"
+rule = "library_literal"
+literal = "groups"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "decapsulate"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "decrypt"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "encapsulate"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "encrypt"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "hash"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "sign"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "token"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "verify"
+category = "language_intrinsic"
+justification = "Canonical QLG fact or parameter-role wire identifier matching a KB term or config regex."
+
+[[allowlist]]
+path = "crates/qlens-core/src/ids.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "blake3"
+category = "wire_format"
+justification = "QLG content-digest wire format algorithm prefix identifier."
+
+[[allowlist]]
+path = "crates/qlens-core/src/ids.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "sha256"
+category = "wire_format"
+justification = "QLG content-digest wire format algorithm prefix identifier."
+
+[[allowlist]]
+path = "crates/qlens-core/src/span.rs"
+function = "from_path"
+rule = "literal_table"
+literal = "java | kt | kts | py | go | js | jsx | mjs | cjs | ts | tsx | mts | cts | c | h | cc | cpp | cxx | hpp | hh | hxx | cs | rs | tf | tfvars | bicep | yaml | yml | properties | der | pem | crt | cer | class | jar | war | ear | whl | nupkg | zip"
+category = "language_semantics"
+justification = "Source, configuration, and artifact filename extension table for language classification."
+
+[[allowlist]]
+path = "crates/qlens-core/src/witness.rs"
+function = "from_str"
+rule = "literal_table"
+literal = "not_collected | none_observed | closed | open | partial"
+category = "language_intrinsic"
+justification = "Canonical wire strings for the witness caller-set status enum."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "<module>"
+rule = "check_name_literal"
+literal = "qlens:protocol"
+category = "language_intrinsic"
+justification = "QLens namespaced CycloneDX or SARIF export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "<module>"
+rule = "check_name_literal"
+literal = "qlens:role"
+category = "language_intrinsic"
+justification = "QLens namespaced CycloneDX or SARIF export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_certificate_component"
+rule = "check_name_literal"
+literal = "qlens:serial"
+category = "language_intrinsic"
+justification = "QLens namespaced CycloneDX or SARIF export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_certificate_component"
+rule = "kb_term"
+literal = "certificate"
+category = "wire_format"
+justification = "QLens namespaced CycloneDX or SARIF export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_key_component"
+rule = "check_name_literal"
+literal = "qlens:curve"
+category = "language_intrinsic"
+justification = "QLens namespaced CycloneDX or SARIF export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_key_component"
+rule = "check_name_literal"
+literal = "qlens:storage"
+category = "language_intrinsic"
+justification = "QLens namespaced CycloneDX or SARIF export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_library_asset_component"
+rule = "check_name_literal"
+literal = "qlens:subkind"
+category = "language_intrinsic"
+justification = "QLens namespaced CycloneDX or SARIF export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_protocol_component"
+rule = "check_name_literal"
+literal = "qlens:groups"
+category = "language_intrinsic"
+justification = "QLens namespaced CycloneDX or SARIF export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "operation_to_crypto_function"
+rule = "kb_term"
+literal = "digest"
+category = "wire_format"
+justification = "CycloneDX 1.6 and 1.7 cryptoFunctions schema enum wire token mapped from Operation::Hash."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "operation_to_crypto_function"
+rule = "kb_term"
+literal = "generate"
+category = "wire_format"
+justification = "CycloneDX 1.6 and 1.7 cryptoFunctions schema enum wire token mapped from Operation::Random."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "operation_to_crypto_function"
+rule = "kb_term"
+literal = "keygen"
+category = "wire_format"
+justification = "CycloneDX 1.6 and 1.7 cryptoFunctions schema enum wire token mapped from Operation::KeyGeneration."
+
+[[allowlist]]
+path = "crates/qlens-export/src/sarif.rs"
+function = "<module>"
+rule = "check_name_literal"
+literal = "qlens:algorithm"
+category = "language_intrinsic"
+justification = "QLens namespaced CycloneDX or SARIF export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/sarif.rs"
+function = "<module>"
+rule = "check_name_literal"
+literal = "qlens:operation"
+category = "language_intrinsic"
+justification = "QLens namespaced CycloneDX or SARIF export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-frontend-common/src/annotations.rs"
+function = "extract_tree_sitter_decl_name"
+rule = "literal_table"
+literal = "identifier | field_identifier | type_identifier | property_identifier | simple_identifier"
+category = "language_intrinsic"
+justification = "Language-agnostic tree-sitter AST node kind or constant-folding operator grammar."
+
+[[allowlist]]
+path = "crates/qlens-frontend-common/src/annotations.rs"
+function = "extract_tree_sitter_decl_name"
+rule = "literal_table"
+literal = "type_spec | function_declarator | function_definition | class_specifier | struct_specifier"
+category = "language_intrinsic"
+justification = "Language-agnostic tree-sitter AST node kind or constant-folding operator grammar."
+
+[[allowlist]]
+path = "crates/qlens-frontend-common/src/annotations.rs"
+function = "is_body_container_kind"
+rule = "literal_table"
+literal = "block | class_body | interface_body | enum_body | enum_body_declarations | enum_class_body | enum_variant_list | enum_member_declaration_list | constructor_body | declaration_list | statement_block | function_body | compound_statement | field_declaration_list | enumerator_list | var_declaration | var_spec_list | const_declaration | type_declaration | switch_body | switch_block | match_block | statements | control_structure_body | preproc_if | preproc_ifdef | preproc_elif | preproc_elifdef | preproc_else"
+category = "language_intrinsic"
+justification = "Language-agnostic tree-sitter AST node kind or constant-folding operator grammar."
+
+[[allowlist]]
+path = "crates/qlens-frontend-common/src/annotations.rs"
+function = "is_root_container_kind"
+rule = "literal_table"
+literal = "program | module | source_file | compilation_unit | translation_unit"
+category = "language_intrinsic"
+justification = "Language-agnostic tree-sitter AST node kind or constant-folding operator grammar."
+
+[[allowlist]]
+path = "crates/qlens-frontend-common/src/annotations.rs"
+function = "parse_single_directive"
+rule = "literal_table"
+literal = "ignore | data-lifetime | purpose | wrapper"
+category = "language_intrinsic"
+justification = "QLens inline source-comment annotation directive keyword parser."
+
+[[allowlist]]
+path = "crates/qlens-frontend-common/src/lowering.rs"
+function = "eval_const_int_binop"
+rule = "literal_table"
+literal = "+ | - | * | / | % | | | & | ^ | << | >>"
+category = "language_intrinsic"
+justification = "Language-agnostic tree-sitter AST node kind or constant-folding operator grammar."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/fn_ctx.rs"
+function = "assign_lhs_target"
+rule = "name_comparison"
+literal = "_"
+category = "language_semantics"
+justification = "Go blank identifier language convention ignored during binding and lowering."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/fn_ctx.rs"
+function = "declare_named_results"
+rule = "name_comparison"
+literal = "_"
+category = "language_semantics"
+justification = "Go blank identifier language convention ignored during binding and lowering."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/file_ctx.rs"
+function = "extract_global_spec"
+rule = "name_comparison"
+literal = "_"
+category = "language_semantics"
+justification = "Go blank identifier language convention ignored during binding and lowering."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/helpers.rs"
+function = "go_numeric_slice_or_array_elem_width"
+rule = "literal_table"
+literal = "byte | uint8 | int8 | uint16 | int16 | uint32 | int32 | uint64 | int64 | uint | int | uintptr"
+category = "language_intrinsic"
+justification = "Go tree-sitter AST node kind, built-in scalar type, or generic status identifier."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/helpers.rs"
+function = "is_go_builtin_or_composite_type"
+rule = "literal_table"
+literal = "bool | string | byte | rune | any | error | comparable | int | int8 | int16 | int32 | int64 | uint | uint8 | uint16 | uint32 | uint64 | uintptr | float32 | float64 | complex64 | complex128"
+category = "language_intrinsic"
+justification = "Go tree-sitter AST node kind, built-in scalar type, or generic status identifier."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/helpers.rs"
+function = "is_go_secondary_status_ident"
+rule = "literal_table"
+literal = "err | ok | found | valid"
+category = "language_intrinsic"
+justification = "Go tree-sitter AST node kind, built-in scalar type, or generic status identifier."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/expr.rs"
+function = "is_value_selector_operand"
+rule = "literal_table"
+literal = "identifier | selector_expression | unary_expression | call_expression | composite_literal | index_expression | slice_expression | type_assertion_expression"
+category = "language_intrinsic"
+justification = "Go tree-sitter AST node kind, built-in scalar type, or generic status identifier."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/expr.rs"
+function = "lower_expr"
+rule = "literal_table"
+literal = "call_expression | type_conversion_expression | type_assertion_expression | composite_literal | unary_expression | binary_expression | func_literal | interpreted_string_literal | raw_string_literal | int_literal | true | false | nil | identifier | field_identifier | package_identifier | type_identifier | selector_expression | index_expression | slice_expression"
+category = "language_intrinsic"
+justification = "Go tree-sitter AST node kind, built-in scalar type, or generic status identifier."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/expr.rs"
+function = "map_go_binary_op"
+rule = "literal_table"
+literal = "+ | - | * | / | % | & | | | ^ | &^ | << | >> | == | != | < | <= | > | >= | && | ||"
+category = "language_intrinsic"
+justification = "Go binary operator syntax tokens mapped to typed qIR BinOp variants."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/expr.rs"
+function = "map_go_unary_op"
+rule = "literal_table"
+literal = "- | + | ! | ^ | & | * | <-"
+category = "language_intrinsic"
+justification = "Go unary operator syntax tokens mapped to typed qIR UnOp variants."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/file_ctx.rs"
+function = "lower_node"
+rule = "literal_table"
+literal = "source_file | type_declaration | function_declaration | method_declaration | var_declaration | const_declaration"
+category = "language_intrinsic"
+justification = "Go tree-sitter AST node kind, built-in scalar type, or generic status identifier."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/fn_ctx.rs"
+function = "lower_stmt"
+rule = "literal_table"
+literal = "comment | empty_statement | type_declaration | fallthrough_statement | break_statement | continue_statement | return_statement | short_var_declaration | assignment_statement | receive_statement | var_declaration | const_declaration | var_spec | const_spec | inc_statement | dec_statement | expression_statement | defer_statement | go_statement | send_statement | if_statement | expression_switch_statement | type_switch_statement | select_statement | for_statement | block | statement_list | labeled_statement"
+category = "language_intrinsic"
+justification = "Go tree-sitter AST node kind, built-in scalar type, or generic status identifier."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/fn_ctx.rs"
+function = "lower_stmt"
+rule = "name_comparison"
+literal = "_"
+category = "language_semantics"
+justification = "Go blank identifier language convention ignored during binding and lowering."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/fn_ctx.rs"
+function = "lower_type_switch_stmt"
+rule = "name_comparison"
+literal = "_"
+category = "language_semantics"
+justification = "Go blank identifier language convention ignored during binding and lowering."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/fn_ctx.rs"
+function = "lower_var_or_const_spec"
+rule = "name_comparison"
+literal = "_"
+category = "language_semantics"
+justification = "Go blank identifier language convention ignored during binding and lowering."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/lower/helpers.rs"
+function = "potentially_mutated_go_names"
+rule = "literal_table"
+literal = "short_var_declaration | assignment_statement | range_clause | receive_statement | var_spec | parameter_declaration | variadic_parameter_declaration | inc_statement | dec_statement | unary_expression"
+category = "language_intrinsic"
+justification = "Go tree-sitter AST node kind, built-in scalar type, or generic status identifier."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/signatures.rs"
+function = "extract_go_file_signatures"
+rule = "literal_table"
+literal = "type_declaration | function_declaration | method_declaration | var_declaration"
+category = "language_intrinsic"
+justification = "Go tree-sitter AST node kind, built-in scalar type, or generic status identifier."
+
+[[allowlist]]
+path = "crates/qlens-frontend-go/src/signatures.rs"
+function = "extract_var_spec_type"
+rule = "name_comparison"
+literal = "_"
+category = "language_semantics"
+justification = "Go blank identifier language convention ignored during binding and lowering."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/commonjs.rs"
+function = "native_guard"
+rule = "literal_table"
+literal = "=== | == | !== | != | < | > | <= | >="
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/commonjs.rs"
+function = "shadow_scope"
+rule = "literal_table"
+literal = "assignment_expression | augmented_assignment_expression | update_expression | for_in_statement | variable_declarator | function_declaration | function_expression | generator_function_declaration | generator_function | class_declaration | class | arrow_function | catch_clause | formal_parameters | required_parameter | optional_parameter | assignment_pattern | pair_pattern | array_pattern | object_pattern | rest_pattern"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/commonjs.rs"
+function = "shadow_scope"
+rule = "literal_table"
+literal = "program | function_declaration | function_expression | arrow_function | method_definition | catch_clause | generator_function_declaration | generator_function"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/commonjs.rs"
+function = "shadow_scope"
+rule = "literal_table"
+literal = "program | if_statement | try_statement | catch_clause | switch_case | switch_default | while_statement | do_statement | for_statement | for_in_statement | function_declaration | function_expression | arrow_function | method_definition | generator_function_declaration | generator_function | ternary_expression"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/commonjs.rs"
+function = "shadow_scope"
+rule = "literal_table"
+literal = "statement_block | for_statement | for_in_statement | switch_body"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lexical.rs"
+function = "analyze"
+rule = "literal_table"
+literal = "export_statement | call_expression | member_expression | identifier | shorthand_property_identifier_pattern"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lexical.rs"
+function = "assigned_pair"
+rule = "literal_table"
+literal = "function_expression | function_declaration | arrow_function | method_definition"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lexical.rs"
+function = "exits"
+rule = "literal_table"
+literal = "statement_block | else_clause | finally_clause | return_statement | throw_statement | if_statement | try_statement | lexical_declaration | variable_declaration | empty_statement | expression_statement | function_declaration"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lexical.rs"
+function = "exports"
+rule = "literal_table"
+literal = "lexical_declaration | variable_declaration | function_declaration | generator_function_declaration | class_declaration | identifier | export_clause"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lexical.rs"
+function = "origin_inner"
+rule = "literal_table"
+literal = "null | identifier | member_expression | ternary_expression | call_expression"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lexical.rs"
+function = "origin_inner"
+rule = "name_comparison"
+literal = "globalThis"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lexical.rs"
+function = "write_target"
+rule = "literal_table"
+literal = "assignment_expression | augmented_assignment_expression | update_expression | for_in_statement | unary_expression | object_pattern | array_pattern | rest_pattern | parenthesized_expression | pair_pattern | assignment_pattern"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lib.rs"
+function = "extract_js_kb_data"
+rule = "name_comparison"
+literal = "pkg:generic/"
+category = "ecosystem_identifier"
+justification = "Package URL (PURL) scheme or generic ecosystem prefix parser, not crypto API inference."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/fn_ctx.rs"
+function = "bind_pattern_identifiers"
+rule = "literal_table"
+literal = "identifier | shorthand_property_identifier_pattern | shorthand_property_identifier | assignment_pattern | object_assignment_pattern | pair_pattern | array_pattern | object_pattern | rest_pattern"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/file_ctx.rs"
+function = "collect_cst_imports_requires_and_globals"
+rule = "literal_table"
+literal = "import_statement | lexical_declaration | variable_declaration | call_expression"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/ts_types.rs"
+function = "collect_js_ts_class_fields"
+rule = "literal_table"
+literal = "field_definition | public_field_definition | property_signature | ERROR"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/ts_types.rs"
+function = "collect_js_ts_cst_items"
+rule = "literal_table"
+literal = "class_declaration | abstract_class_declaration | class | interface_declaration | function_declaration | generator_function_declaration | function_signature | ERROR"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/ts_types.rs"
+function = "collect_js_ts_cst_items"
+rule = "literal_table"
+literal = "function_declaration | generator_function_declaration | function_expression | generator_function | arrow_function | method_definition"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/ts_types.rs"
+function = "collect_js_ts_heritage_types"
+rule = "literal_table"
+literal = "extends_clause | implements_clause | extends_type_clause | class_heritage | generic_type | identifier | type_identifier | nested_type_identifier | member_expression"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/ts_types.rs"
+function = "collect_ts_type_aliases"
+rule = "literal_table"
+literal = "function_declaration | generator_function_declaration | class_declaration | abstract_class_declaration | statement_block"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/ts_types.rs"
+function = "collect_ts_type_node_refs"
+rule = "literal_table"
+literal = "type_annotation | parenthesized_type | union_type | intersection_type | type_arguments | generic_type | identifier | type_identifier | nested_type_identifier | member_expression"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/file_ctx.rs"
+function = "eval_top_level_const_literal"
+rule = "literal_table"
+literal = "string | template_string | number | true | false | unary_expression"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/file_ctx.rs"
+function = "extract_cst_object_pattern_bindings"
+rule = "literal_table"
+literal = "shorthand_property_identifier_pattern | shorthand_property_identifier | identifier | object_assignment_pattern | pair_pattern | pair"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/helpers.rs"
+function = "extract_dotted_path"
+rule = "literal_table"
+literal = "identifier | property_identifier | private_property_identifier | shorthand_property_identifier | this | super | member_expression"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/ts_types.rs"
+function = "extract_js_ts_type_decl"
+rule = "literal_table"
+literal = "class_heritage | extends_clause | implements_clause | extends_type_clause | class_body | interface_body | object_type"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/file_ctx.rs"
+function = "extract_single_param_ident"
+rule = "literal_table"
+literal = "identifier | rest_pattern | assignment_pattern | required_parameter | optional_parameter"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "lower_assignment_expr"
+rule = "literal_table"
+literal = "identifier | member_expression | subscript_expression | object_pattern | array_pattern"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "lower_binary_expr"
+rule = "literal_table"
+literal = "null | undefined | false | true | object | array | regex"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "map_js_binary_op"
+rule = "literal_table"
+literal = "+ | - | * | / | % | ** | & | | | ^ | << | >> | >>> | == | === | != | !== | < | <= | > | >= | in | && | || | ??"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript binary operator syntax tokens mapped to typed qIR BinOp variants."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "map_js_unary_op"
+rule = "literal_table"
+literal = "- | + | ! | ~ | typeof | void | delete"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript unary operator syntax tokens mapped to typed qIR UnOp variants."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "lower_call_expr"
+rule = "name_comparison"
+literal = "bind"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/fn_ctx.rs"
+function = "lower_class_node"
+rule = "literal_table"
+literal = "decorator | method_definition | field_definition | public_field_definition | class_static_block | ERROR"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "lower_expr_inner"
+rule = "literal_table"
+literal = "parenthesized_expression | sequence_expression | as_expression | satisfies_expression | non_null_expression | instantiation_expression | type_assertion | await_expression | yield_expression | decorator | spread_element | string | template_string | number | true | false | null | undefined | regex | unary_expression | update_expression | binary_expression | assignment_expression | augmented_assignment_expression | ternary_expression | function_expression | generator_function | arrow_function | class | object | array | new_expression | call_expression | member_expression | subscript_expression | identifier | property_identifier | private_property_identifier | shorthand_property_identifier | this | super"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "lower_new_expr"
+rule = "literal_table"
+literal = "Uint8Array | Uint16Array | Uint32Array | Int8Array | Int16Array | Int32Array | BigUint64Array | BigInt64Array | Uint8ClampedArray | Buffer | TextEncoder | TextDecoder | Date | Error | Map | Set | Promise | RegExp | Array | Object"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "lower_object_literal"
+rule = "literal_table"
+literal = "comment | spread_element | method_definition | shorthand_property_identifier | shorthand_property_identifier_pattern | pair | object_assignment_pattern"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/file_ctx.rs"
+function = "lower_program"
+rule = "name_comparison"
+literal = "constructor"
+category = "language_semantics"
+justification = "JavaScript or TypeScript language keyword or class constructor convention."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/fn_ctx.rs"
+function = "lower_stmt_inner"
+rule = "literal_table"
+literal = "comment | html_comment | empty_statement | debugger_statement | import_statement | interface_declaration | type_alias_declaration | ambient_declaration | import_alias | function_signature | abstract_method_signature | method_signature | index_signature | call_signature | construct_signature | program | statement_block | module | internal_module | export_statement | expression_statement | lexical_declaration | variable_declaration | return_statement | throw_statement | break_statement | continue_statement | if_statement | else_clause | switch_statement | for_statement | for_in_statement | while_statement | do_statement | try_statement | with_statement | labeled_statement | function_declaration | generator_function_declaration | class_declaration | abstract_class_declaration | class | enum_declaration | ERROR"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/ts_types.rs"
+function = "member_obj_ts_cast"
+rule = "literal_table"
+literal = "parenthesized_expression | non_null_expression | as_expression | satisfies_expression | type_assertion"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "propagate_string_method_consts"
+rule = "name_comparison"
+literal = "replace"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "propagate_string_method_consts"
+rule = "name_comparison"
+literal = "toLowerCase"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "propagate_string_method_consts"
+rule = "name_comparison"
+literal = "toUpperCase"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/expr.rs"
+function = "propagate_string_method_consts"
+rule = "name_comparison"
+literal = "trim"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/helpers.rs"
+function = "typed_array_elem_bits"
+rule = "literal_table"
+literal = "Uint8Array | Int8Array | Uint8ClampedArray | Buffer | Uint16Array | Int16Array | Uint32Array | Int32Array | BigUint64Array | BigInt64Array"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/lower/helpers.rs"
+function = "unwrap_js_expr_node"
+rule = "literal_table"
+literal = "parenthesized_expression | non_null_expression | as_expression | satisfies_expression | type_assertion"
+category = "language_intrinsic"
+justification = "JavaScript/TypeScript tree-sitter AST node kind, operator, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/overlay.rs"
+function = "project"
+rule = "name_comparison"
+literal = "import"
+category = "language_semantics"
+justification = "JavaScript or TypeScript language keyword or class constructor convention."
+
+[[allowlist]]
+path = "crates/qlens-frontend-js/src/overlay.rs"
+function = "project"
+rule = "name_comparison"
+literal = "require"
+category = "language_semantics"
+justification = "JavaScript or TypeScript language keyword or class constructor convention."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/fn_ctx.rs"
+function = "bind_target_pattern_inner"
+rule = "literal_table"
+literal = "identifier | as_pattern_target | pattern_list | tuple_pattern | list_pattern"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/fn_ctx.rs"
+function = "bind_target_pattern_inner"
+rule = "name_comparison"
+literal = "_"
+category = "language_semantics"
+justification = "Python language convention for discard targets, constructors, or test function prefixes."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "binding_scope"
+rule = "literal_table"
+literal = "module | function_definition | class_definition | lambda"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "collect_fn_return_types"
+rule = "literal_table"
+literal = "function_definition | decorated_definition | class_definition | module | block | if_statement | elif_clause | else_clause | try_statement | except_clause | finally_clause"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "collect_selector_module_class_body"
+rule = "literal_table"
+literal = "function_definition | lambda | class_definition | decorated_definition | assignment"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "collect_selector_module_dicts_and_class_summaries"
+rule = "literal_table"
+literal = "comment | keyword_argument | dictionary_splat | list_splat"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "collect_selector_module_dicts_and_class_summaries"
+rule = "literal_table"
+literal = "function_definition | lambda | decorated_definition | class_definition | assignment"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "collect_imports_and_top_defs"
+rule = "literal_table"
+literal = "import_statement | import_from_statement | assignment | type_alias_statement | function_definition | class_definition"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "collect_imports_and_top_defs"
+rule = "literal_table"
+literal = "setattr | delattr | builtins.setattr | builtins.delattr"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "collect_module_rebindings"
+rule = "literal_table"
+literal = "function_definition | class_definition | lambda | assignment | augmented_assignment | named_expression | for_statement | as_pattern | delete_statement"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "expand_type_expr_str"
+rule = "literal_table"
+literal = "Union | Optional | Annotated | ClassVar | Final"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "extract_formal_params"
+rule = "literal_table"
+literal = "positional_separator | keyword_separator | list_splat_pattern | dictionary_splat_pattern | identifier | typed_parameter | default_parameter | typed_default_parameter | tuple_pattern"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/fn_ctx.rs"
+function = "extract_isinstance_narrowing"
+rule = "name_comparison"
+literal = "_"
+category = "language_semantics"
+justification = "Python language convention for discard targets, constructors, or test function prefixes."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/fn_ctx.rs"
+function = "extract_non_null_var_narrowing"
+rule = "literal_table"
+literal = "is not | != | is | =="
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/helpers.rs"
+function = "filter_non_primitive_types"
+rule = "literal_table"
+literal = "str | bytes | bytearray | memoryview | int | float | bool | None | NoneType | Any | object | dict | list | tuple | set | frozenset | Sequence | Iterable | Mapping | MutableMapping | Callable | Hashable"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/helpers.rs"
+function = "is_type_expr_node"
+rule = "literal_table"
+literal = "identifier | attribute | generic_type | type | none | string | subscript | union_type | parenthesized_expression | binary_operator"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/expr.rs"
+function = "keyword_entries"
+rule = "literal_table"
+literal = "keyword_argument | list_splat | dictionary_splat | comment"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/fn_ctx.rs"
+function = "lower_assignment"
+rule = "literal_table"
+literal = "identifier | pattern_list | tuple_pattern | list_pattern | attribute | subscript"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "lower_class"
+rule = "literal_table"
+literal = "comment | keyword_argument | dictionary_splat | list_splat"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/expr.rs"
+function = "lower_expr"
+rule = "literal_table"
+literal = "call | list | tuple | set | assignment | augmented_assignment | named_expression | as_pattern | conditional_expression | string | concatenated_string | subscript | integer | true | false | none | attribute | identifier | binary_operator | unary_operator | slice | pair | boolean_operator | not_operator | comparison_operator | list_splat | dictionary_splat | dictionary | list_comprehension | set_comprehension | generator_expression | dictionary_comprehension"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/expr.rs"
+function = "map_python_binary_op"
+rule = "literal_table"
+literal = "+ | - | * | / | // | % | ** | & | | | ^ | << | >> | == | != | < | <= | > | >= | in | not in | is | is not | and | or"
+category = "language_intrinsic"
+justification = "Python binary operator syntax tokens mapped to typed qIR BinOp variants."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/expr.rs"
+function = "map_python_unary_op"
+rule = "literal_table"
+literal = "- | + | ~ | not"
+category = "language_intrinsic"
+justification = "Python unary operator syntax tokens mapped to typed qIR UnOp variants."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "lower_function"
+rule = "name_comparison"
+literal = "__init__"
+category = "language_semantics"
+justification = "Python language convention for discard targets, constructors, or test function prefixes."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "lower_function"
+rule = "name_comparison"
+literal = "test_"
+category = "language_semantics"
+justification = "Python language convention for discard targets, constructors, or test function prefixes."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "lower_import_from_stmt"
+rule = "literal_table"
+literal = "wildcard_import | dotted_name | identifier | aliased_import"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "lower_node"
+rule = "literal_table"
+literal = "module | decorated_definition | function_definition | class_definition | import_statement | import_from_statement"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "lower_node"
+rule = "literal_table"
+literal = "staticmethod | builtins.staticmethod | classmethod | builtins.classmethod"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/fn_ctx.rs"
+function = "lower_stmt"
+rule = "literal_table"
+literal = "import_statement | import_from_statement | future_import_statement | comment | pass_statement | global_statement | nonlocal_statement | type_alias_statement | break_statement | continue_statement | function_definition | class_definition | decorated_definition | return_statement | raise_statement | assert_statement | yield | expression_statement | delete_statement | assignment | augmented_assignment | if_statement | match_statement | while_statement | for_statement | try_statement | with_statement | block"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/fn_ctx.rs"
+function = "lower_try_stmt"
+rule = "literal_table"
+literal = "except_clause | except_group_clause | else_clause | finally_clause"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "record_module_target"
+rule = "literal_table"
+literal = "identifier | pattern_list | tuple_pattern | list_pattern | list_splat_pattern | tuple | list | as_pattern_target"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/file_ctx.rs"
+function = "resolve_supertype_ref"
+rule = "literal_table"
+literal = "object | Exception | BaseException | ValueError | TypeError | RuntimeError | KeyError | OSError | IOError | ABC | abc.ABC | Enum | IntEnum | StrEnum | Flag | IntFlag | enum.Enum | enum.IntEnum | enum.Flag | enum.IntFlag | Protocol | typing.Protocol | Generic | typing.Generic | NamedTuple | typing.NamedTuple | TypedDict | typing.TypedDict"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-frontend-python/src/lower/expr.rs"
+function = "try_resolve_selector_module_getattr_arg"
+rule = "literal_table"
+literal = "comment | list_splat | dictionary_splat | keyword_argument"
+category = "language_intrinsic"
+justification = "Python tree-sitter AST node kind, keyword, typing construct, or built-in runtime symbol."
+
+[[allowlist]]
+path = "crates/qlens-ir/src/builder.rs"
+function = "register_local_var"
+rule = "name_comparison"
+literal = "__"
+category = "language_semantics"
+justification = "Synthetic compiler-temporary variable prefix ignored during local binding capture, not a crypto API name."
+
+[[allowlist]]
+path = "crates/qlens-ir/src/ir.rs"
+function = "<module>"
+rule = "check_name_literal"
+literal = "qlens:wrapper"
+category = "language_intrinsic"
+justification = "QLens inline source-comment annotation directive wire constant."
+
+[[allowlist]]
+path = "crates/qlens-ir/src/ir.rs"
+function = "from_code"
+rule = "literal_table"
+literal = "annotation_invalid | annotation_unbound | js.receiver.incomplete | js.binding.incomplete | python.rebound_module_call | parse.recovered"
+category = "wire_format"
+justification = "Canonical wire strings for the typed qIR IrDiagnosticCode enum."
+
+[[allowlist]]
+path = "crates/qlens-ir/src/ir.rs"
+function = "from"
+rule = "literal_table"
+literal = "annotation_invalid | annotation_unbound | js.receiver.incomplete | js.binding.incomplete | python.rebound_module_call | parse.recovered"
+category = "wire_format"
+justification = "Canonical wire strings for the typed qIR IrDiagnosticCode enum."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "literal_table"
+literal = "manifest.yaml | manifest.yml | LICENSE | README.md | CHANGELOG.md | SECURITY.md | CONTRIBUTING.md | CODE_OF_CONDUCT.md"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "AGENTS.md"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "CHANGELOG.md"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "CODE_OF_CONDUCT.md"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "CONTRIBUTING.md"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "LICENSE"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "NOTICE"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "README.md"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "SECURITY.md"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "manifest.yaml"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "manifest.yml"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "scripts/"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "tests/"
+category = "packaging_metadata"
+justification = "Allowed KB archive metadata filename or directory checked during packaging validation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "verify_pinned_key_bundle"
+rule = "name_comparison"
+literal = "SHA2_256"
+category = "trust_verifier"
+justification = "Sigstore bundle wire-format field or digest algorithm identifier during artifact verification."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "verify_sigstore_payload"
+rule = "kb_term"
+literal = "certificate"
+category = "trust_verifier"
+justification = "Sigstore bundle wire-format field or digest algorithm identifier during artifact verification."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "child"
+rule = "name_comparison"
+literal = "functions"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "child"
+rule = "name_comparison"
+literal = "methods"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "child"
+rule = "name_comparison"
+literal = "types"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "compare"
+rule = "name_comparison"
+literal = "factory"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "compare"
+rule = "name_comparison"
+literal = "steps"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "compare"
+rule = "name_comparison"
+literal = "strategies"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "compare"
+rule = "name_comparison"
+literal = "symbols"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "compare"
+rule = "name_comparison"
+literal = "tests"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "permits"
+rule = "name_comparison"
+literal = "anchor_kind"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "permits"
+rule = "name_comparison"
+literal = "behavior_tests"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "permits"
+rule = "name_comparison"
+literal = "key_origin"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "permits"
+rule = "name_comparison"
+literal = "observations"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "permits"
+rule = "name_comparison"
+literal = "patch"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "permits"
+rule = "name_comparison"
+literal = "snippets"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "permits"
+rule = "name_comparison"
+literal = "tests"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_algorithm_component"
+rule = "name_comparison"
+literal = "protocol"
+category = "wire_format"
+justification = "Checks the KB-populated primitive value to emit CycloneDX assetType protocol instead of algorithm."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/bundle.rs"
+function = "normalized_inventory"
+rule = "name_comparison"
+literal = "schema/"
+category = "kb_schema_key"
+justification = "Skips repository JSON Schema assets under schema/ when checking manifest source inventory."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "<module>"
+rule = "literal_table"
+literal = "model | library | maturity | required_module | module_aliases | module_root | precedence | parsers | implies | implies_any | types | functions | refs | factory | methods | fields | params | returns | selector | returns_operation | return_consumers | returns_key_field | operation | operation_from | allowed_opmodes | lifecycle | default_lifecycle | reinitializes | implicit | when_arg | type_params | companion_operations | inherit_factory_operation | emits_when | element_type | extends | stateful_engine | virtual_wrapper | constants | symbol"
+category = "kb_schema_key"
+justification = "Protected core KB declaration schema field names that extensions may not inject or overwrite."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "is_appendable_field"
+rule = "name_comparison"
+literal = "symbols"
+category = "kb_schema_key"
+justification = "KB declaration schema field key accepting append-only extension additions."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "is_appendable_field"
+rule = "name_comparison"
+literal = "tests"
+category = "kb_schema_key"
+justification = "KB declaration schema field key accepting append-only extension additions."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_call_extension_key"
+rule = "literal_table"
+literal = "observations | symbols | key_origin | consolidate_kind | spawns_child_handle | inherits_receiver_algorithm | config_consumer"
+category = "kb_schema_key"
+justification = "KB call declaration schema field keys permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_call_extension_key"
+rule = "name_comparison"
+literal = "observations"
+category = "kb_schema_key"
+justification = "KB call declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_call_extension_key"
+rule = "name_comparison"
+literal = "symbols"
+category = "kb_schema_key"
+justification = "KB call declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_call_extension_key"
+rule = "name_comparison"
+literal = "key_origin"
+category = "kb_schema_key"
+justification = "KB call declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_call_extension_key"
+rule = "name_comparison"
+literal = "consolidate_kind"
+category = "kb_schema_key"
+justification = "KB call declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_call_extension_key"
+rule = "name_comparison"
+literal = "spawns_child_handle"
+category = "kb_schema_key"
+justification = "KB call declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_call_extension_key"
+rule = "name_comparison"
+literal = "inherits_receiver_algorithm"
+category = "kb_schema_key"
+justification = "KB call declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_call_extension_key"
+rule = "name_comparison"
+literal = "config_consumer"
+category = "kb_schema_key"
+justification = "KB call declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_factory_extension_key"
+rule = "name_comparison"
+literal = "anchor_kind"
+category = "kb_schema_key"
+justification = "KB factory declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_factory_extension_key"
+rule = "name_comparison"
+literal = "key_origin"
+category = "kb_schema_key"
+justification = "KB factory declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_model_extension_key"
+rule = "name_comparison"
+literal = "tests"
+category = "kb_schema_key"
+justification = "KB model declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_model_extension_key"
+rule = "name_comparison"
+literal = "observations"
+category = "kb_schema_key"
+justification = "KB model declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_model_extension_key"
+rule = "name_comparison"
+literal = "seed_unimported_shorts"
+category = "kb_schema_key"
+justification = "KB model declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_type_extension_key"
+rule = "literal_table"
+literal = "observations | key_object | consolidate_kind | config_consumer"
+category = "kb_schema_key"
+justification = "KB type declaration schema field keys permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_type_extension_key"
+rule = "name_comparison"
+literal = "observations"
+category = "kb_schema_key"
+justification = "KB type declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_type_extension_key"
+rule = "name_comparison"
+literal = "key_object"
+category = "kb_schema_key"
+justification = "KB type declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_type_extension_key"
+rule = "name_comparison"
+literal = "consolidate_kind"
+category = "kb_schema_key"
+justification = "KB type declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "permits_type_extension_key"
+rule = "name_comparison"
+literal = "config_consumer"
+category = "kb_schema_key"
+justification = "KB type declaration schema field key permitted for extension annotations."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/annotations.rs"
+function = "validate_field_value"
+rule = "literal_table"
+literal = "tests | observations | key_origin | anchor_kind | symbols | consolidate_kind | seed_unimported_shorts | key_object | config_consumer | spawns_child_handle | inherits_receiver_algorithm"
+category = "kb_schema_key"
+justification = "KB declaration annotation schema field keys validated against typed Rust structs."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/compat.rs"
+function = "permits"
+rule = "name_comparison"
+literal = "hints"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/extension/guidance.rs"
+function = "permitted"
+rule = "literal_table"
+literal = "snippets | patch | behavior_tests | tests"
+category = "kb_schema_key"
+justification = "KB extension compatibility schema field key validated across base and layer documents."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/kb/decode.rs"
+function = "decode_api_models"
+rule = "name_comparison"
+literal = "(arity="
+category = "kb_symbol_syntax"
+justification = "KB overloaded symbol arity suffix syntax marker parsed during model decoding."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/kb/query/models.rs"
+function = "provider_ecosystem_and_package"
+rule = "name_comparison"
+literal = "pkg:"
+category = "ecosystem_identifier"
+justification = "Package URL (PURL) scheme or generic ecosystem prefix parser, not crypto API inference."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/model.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "certificate"
+category = "kb_schema_key"
+justification = "Canonical lowercase wire identifier for a KB schema enum variant."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/model.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "curve"
+category = "kb_schema_key"
+justification = "Canonical lowercase wire identifier for a KB schema enum variant."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/model.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "hash"
+category = "kb_schema_key"
+justification = "Canonical lowercase wire identifier for a KB schema enum variant."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/model.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "seed"
+category = "kb_schema_key"
+justification = "Canonical lowercase wire identifier for a KB schema enum variant."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/kb/query/aliases.rs"
+function = "is_tls_ciphersuite_name"
+rule = "kb_term"
+literal = "tls"
+category = "ecosystem_identifier"
+justification = "Looks up the KB-declared TLS ecosystem identifier to query the alias registry."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/model.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "digest"
+category = "kb_schema_key"
+justification = "Canonical snake_case wire string for ValueKind::Digest matching a KB term by name."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/model.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "reader"
+category = "kb_schema_key"
+justification = "Canonical snake_case wire string for ReturnBinding::Reader matching a KB term by name."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/resolve.rs"
+function = "resolve_with_kinds"
+rule = "kb_term"
+literal = "digest"
+category = "kb_schema_key"
+justification = "Generic document digest attribute lookup key matching a KB method term by coincidence."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "convert_call"
+rule = "literal_table"
+literal = "size | has | exists | all"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "convert_method_call"
+rule = "literal_table"
+literal = "startsWith | endsWith | exists | all"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "convert_call"
+rule = "name_comparison"
+literal = "all"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "convert_method_call"
+rule = "name_comparison"
+literal = "all"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "convert_method_call"
+rule = "name_comparison"
+literal = "endsWith"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "convert_call"
+rule = "name_comparison"
+literal = "exists"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "convert_method_call"
+rule = "name_comparison"
+literal = "exists"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "convert_call"
+rule = "name_comparison"
+literal = "has"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "convert_call"
+rule = "name_comparison"
+literal = "size"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "convert_method_call"
+rule = "name_comparison"
+literal = "startsWith"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "unsupported_macro_error"
+rule = "literal_table"
+literal = "map | filter | exists_one | existsOne"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "unsupported_macro_error"
+rule = "name_comparison"
+literal = "existsOne"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "unsupported_macro_error"
+rule = "name_comparison"
+literal = "exists_one"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "unsupported_macro_error"
+rule = "name_comparison"
+literal = "filter"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/expr.rs"
+function = "unsupported_macro_error"
+rule = "name_comparison"
+literal = "map"
+category = "language_intrinsic"
+justification = "Built-in CEL expression language operator, method, or macro name."
+
+[[allowlist]]
+path = "crates/qlens-qlg/schema/qlg-1.0.schema.json"
+function = "<asset>"
+rule = "library_literal"
+literal = "groups"
+category = "language_intrinsic"
+justification = "QLG 1.0 JSON Schema protocol asset property name, not a config directive."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/attest.rs"
+function = "build_intoto_subject"
+rule = "kb_term"
+literal = "digest"
+category = "trust_verifier"
+justification = "In-toto v1 attestation JSON subject field or SHA-256 digest map key."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/attest.rs"
+function = "build_intoto_subject"
+rule = "kb_term"
+literal = "sha256"
+category = "trust_verifier"
+justification = "In-toto v1 attestation JSON subject field or SHA-256 digest map key."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/attest.rs"
+function = "check_attestation_subject"
+rule = "kb_term"
+literal = "digest"
+category = "trust_verifier"
+justification = "In-toto v1 attestation JSON subject field or SHA-256 digest map key."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/attest.rs"
+function = "check_attestation_subject"
+rule = "kb_term"
+literal = "sha256"
+category = "trust_verifier"
+justification = "In-toto v1 attestation JSON subject field or SHA-256 digest map key."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/digest.rs"
+function = "stream_extensions"
+rule = "literal_table"
+literal = "version | profile | profile_digest | source_digests"
+category = "language_intrinsic"
+justification = "QLG report format wire key, envelope record name, or CLI view selector string."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/inventory.rs"
+function = "from_str"
+rule = "literal_table"
+literal = "operations | operation | ops | calls | call | api_calls | api-calls"
+category = "language_intrinsic"
+justification = "QLG report format wire key, envelope record name, or CLI view selector string."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/ndjson/reader.rs"
+function = "parse_envelope"
+rule = "literal_table"
+literal = "header | component | asset | site | flow | evidence | usage | assessment | priority | remediation | patch | metrics | annotation | diagnostic | trailer"
+category = "language_intrinsic"
+justification = "QLG report format wire key, envelope record name, or CLI view selector string."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/ndjson/reader.rs"
+function = "validate_asset_refs"
+rule = "library_literal"
+literal = "groups"
+category = "language_intrinsic"
+justification = "QLG report format wire key, envelope record name, or CLI view selector string."
+
+[[allowlist]]
+path = "crates/qlens-core/src/assets.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "algorithm"
+category = "wire_format"
+justification = "Canonical QLG asset schema enum wire identifier matching a KB term by name."
+
+[[allowlist]]
+path = "crates/qlens-core/src/facts.rs"
+function = "<module>"
+rule = "kb_term"
+literal = "algorithm"
+category = "wire_format"
+justification = "Canonical QLG fact field wire identifier matching a KB term by name."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_algorithm_crypto_properties"
+rule = "kb_term"
+literal = "algorithm"
+category = "wire_format"
+justification = "CycloneDX CBOM export assetType/cryptoProperties wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_certificate_component"
+rule = "kb_term"
+literal = "algorithm"
+category = "wire_format"
+justification = "CycloneDX CBOM export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/cbom.rs"
+function = "build_key_component"
+rule = "kb_term"
+literal = "algorithm"
+category = "wire_format"
+justification = "CycloneDX CBOM export property wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/sarif.rs"
+function = "populate_configuration_props"
+rule = "kb_term"
+literal = "algorithm"
+category = "wire_format"
+justification = "SARIF export property bag wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-export/src/sarif.rs"
+function = "populate_usage_props"
+rule = "kb_term"
+literal = "algorithm"
+category = "wire_format"
+justification = "SARIF export property bag wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/model.rs"
+function = "as_str"
+rule = "kb_term"
+literal = "algorithm"
+category = "kb_schema_key"
+justification = "KB parameter-meaning schema enum string serialization."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/schema_gen.rs"
+function = "generate_recipe"
+rule = "kb_term"
+literal = "algorithm"
+category = "kb_schema_key"
+justification = "Generated KB recipe JSON Schema field name."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/schema_gen.rs"
+function = "recipe_applies_to_schema"
+rule = "kb_term"
+literal = "algorithm"
+category = "kb_schema_key"
+justification = "Generated KB recipe applies_to JSON Schema field name."
+
+[[allowlist]]
+path = "crates/qlens-policy/src/eval.rs"
+function = "insert_algorithm_fields"
+rule = "kb_term"
+literal = "algorithm"
+category = "kb_schema_key"
+justification = "Policy evaluation fact field key exposing resolved algorithm."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/check/references.rs"
+function = "check_asset_refs"
+rule = "kb_term"
+literal = "algorithm"
+category = "wire_format"
+justification = "QLG asset reference check wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/model/facts.rs"
+function = "json_schema"
+rule = "kb_term"
+literal = "algorithm"
+category = "wire_format"
+justification = "QLG 1.0 JSON Schema fact property name."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/ndjson/reader.rs"
+function = "validate_asset_refs"
+rule = "kb_term"
+literal = "algorithm"
+category = "wire_format"
+justification = "QLG NDJSON reader asset reference wire identifier."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/presentation.rs"
+function = "location"
+rule = "name_comparison"
+literal = "import:"
+category = "language_intrinsic"
+justification = "QLG report format wire key, envelope record name, or CLI view selector string."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/presentation.rs"
+function = "locator"
+rule = "name_comparison"
+literal = "import:"
+category = "language_intrinsic"
+justification = "QLG report format wire key, envelope record name, or CLI view selector string."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/presentation.rs"
+function = "lookup"
+rule = "literal_table"
+literal = "u | a | key | c | r | p"
+category = "language_intrinsic"
+justification = "QLG report format wire key, envelope record name, or CLI view selector string."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/check/schema.rs"
+function = "check_judgments_semantics"
+rule = "name_comparison"
+literal = "priority@"
+category = "wire_format"
+justification = "QLG judgment policy version prefix checked during semantic validation, not API inference."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/check/witness.rs"
+function = "check_terminal_coverage_schema"
+rule = "literal_table"
+literal = "schema | record_type | terminal_site | caller_set_status | witnessed_callers | witnessed_initializers | reason | budget_hits"
+category = "wire_format"
+justification = "QLG terminal coverage witness wire-format field allowlist checked during validation."
+
+[[allowlist]]
+path = "crates/qlens-core/src/ids.rs"
+function = "schema_name"
+rule = "kb_term"
+literal = "Digest"
+category = "wire_format"
+justification = "JSON Schema definition name emitted by schemars JsonSchema impl for qlens_core::Digest."
+
+[[allowlist]]
+path = "crates/qlens-kb/schema/api-model.schema.json"
+function = "<asset>"
+rule = "library_literal"
+literal = "java.security"
+category = "kb_schema_key"
+justification = "Generated KB JSON Schema documentation example describing API model format entries."
+
+[[allowlist]]
+path = "crates/qlens-kb/schema/api-model.schema.json"
+function = "<asset>"
+rule = "library_literal"
+literal = "javax."
+category = "kb_schema_key"
+justification = "Generated KB JSON Schema documentation example describing API model format entries."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/schema_gen.rs"
+function = "generate_alias_table"
+rule = "name_comparison"
+literal = "oid"
+category = "kb_schema_key"
+justification = "KB alias-table JSON Schema property name emitted by the schemars schema generator."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/schema_gen.rs"
+function = "generate_recipe"
+rule = "kb_term"
+literal = "tls"
+category = "kb_schema_key"
+justification = "KB recipe JSON Schema description/selector text preserved during schemars generation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/schema_gen.rs"
+function = "generate_recipe"
+rule = "library_literal"
+literal = "openssl"
+category = "ecosystem_identifier"
+justification = "KB recipe JSON Schema example ecosystem identifier preserved during schemars generation."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/schema_gen.rs"
+function = "observation_when_schema"
+rule = "kb_term"
+literal = "token"
+category = "kb_schema_key"
+justification = "KB API model observation_when schema property description emitted by schema generator."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/schema_gen.rs"
+function = "recipe_applies_to_schema"
+rule = "kb_term"
+literal = "tls"
+category = "kb_schema_key"
+justification = "KB recipe applies_to JSON Schema property emitted by the schemars schema generator."
+
+[[allowlist]]
+path = "crates/qlens-kb/src/schema_gen.rs"
+function = "strip_rust_numeric_formats"
+rule = "literal_table"
+literal = "uint | uint8 | uint16 | uint32 | uint64 | int | int8 | int16 | int32 | int64 | float | double"
+category = "wire_format"
+justification = "JSON Schema format normalization list stripping schemars Rust numeric format tags."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/model/facts.rs"
+function = "json_schema"
+rule = "kb_term"
+literal = "certificate"
+category = "wire_format"
+justification = "QLG asset kind discriminant wire value emitted by Asset::json_schema."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/schema_gen.rs"
+function = "<module>"
+rule = "kb_term"
+literal = "Digest"
+category = "wire_format"
+justification = "JSON Schema $defs rename table mapping schemars Digest definition name in QLG schema."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/schema_gen.rs"
+function = "<module>"
+rule = "kb_term"
+literal = "digest"
+category = "wire_format"
+justification = "JSON Schema $defs rename table mapping schemars digest definition name in QLG schema."
+
+[[allowlist]]
+path = "crates/qlens-qlg/src/schema_gen.rs"
+function = "strip_rust_numeric_formats"
+rule = "literal_table"
+literal = "int8 | int16 | int32 | int64 | int128 | isize | uint | uint8 | uint16 | uint32 | uint64 | uint128 | usize | float | double"
+category = "wire_format"
+justification = "JSON Schema format normalization list stripping schemars Rust numeric format tags."
+
+[[allowlist]]
+path = "crates/qlens-remediate/src/lib.rs"
+function = "parameter_matches"
+rule = "name_comparison"
+literal = "parameter_set"
+category = "kb_schema_key"
+justification = "KB recipe selector schema property name matched against QLG usage attributes."
+
+[[allowlist]]
+path = "crates/qlens-trust/src/lib.rs"
+function = "from_str"
+rule = "literal_table"
+literal = "ML-DSA-87 | mldsa87 | ML_DSA_87 | ML-DSA-65 | mldsa65 | ML_DSA_65"
+category = "trust_verifier"
+justification = "Detached post-quantum co-signature wire-format parser for QLens artifacts, not API inference."

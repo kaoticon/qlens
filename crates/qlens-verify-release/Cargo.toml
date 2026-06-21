@@ -1,0 +1,21 @@
+# Breadcrumb: crates/qlens-verify-release/Cargo.toml — Fail-closed release archive verifier CLI manifest.
+[package]
+name = "qlens-verify-release"
+description = "Standalone consumer CLI verifying QLens release archive digests, Sigstore identities, and ML-DSA co-signatures"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "qlens-verify-release"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+qlens-trust.workspace = true
+
+[lints]
+workspace = true

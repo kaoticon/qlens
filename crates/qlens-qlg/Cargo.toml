@@ -1,0 +1,44 @@
+[package]
+name = "qlens-qlg"
+description = "QLG 1.0 wire model, fact graph, deterministic JSON/NDJSON reader and writer, canonical digests, and validation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/qlens-qlg"
+keywords = ["qlg", "ndjson", "cryptography", "json-schema", "static-analysis"]
+categories = ["encoding", "parser-implementations", "cryptography"]
+
+[features]
+default = []
+schema = ["dep:schemars", "qlens-core/schema"]
+
+[dependencies]
+blake3.workspace = true
+data-encoding.workspace = true
+jsonschema.workspace = true
+qlens-core.workspace = true
+schemars = { workspace = true, optional = true }
+serde.workspace = true
+serde_jcs.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+time = { workspace = true, features = ["parsing"] }
+
+[dev-dependencies]
+proptest.workspace = true
+
+[[test]]
+name = "qlg_schema_drift"
+required-features = ["schema"]
+
+[[example]]
+name = "emit_schema"
+required-features = ["schema"]
+
+[lints]
+workspace = true

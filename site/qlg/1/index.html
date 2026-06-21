@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QLG v1 in-toto Attestation Predicate</title>
+</head>
+<body>
+  <main>
+    <p><a href="../../">QLens Schemas</a> &rsaquo; QLG v1 predicate</p>
+    <h1>QLG v1 in-toto Attestation Predicate</h1>
+    <p>Predicate type URI: <code>https://qlens.kaoticon.com/qlg/1</code></p>
+    <p>QLens wraps QLG documents in an <a href="https://in-toto.io/Statement/v1">in-toto Statement v1</a> carried inside a DSSE envelope with <code>payloadType</code> <code>application/vnd.in-toto+json</code>.</p>
+
+    <h2>Statement envelope</h2>
+    <ul>
+      <li><code>_type</code>: <code>"https://in-toto.io/Statement/v1"</code></li>
+      <li><code>predicateType</code>: <code>"https://qlens.kaoticon.com/qlg/1"</code></li>
+      <li><code>subject</code>: single-element array containing <code>name</code> and <code>digest</code> (<code>gitCommit</code> when VCS revision metadata is present, otherwise <code>sha256</code> of the document subject's <code>root_digest</code>).</li>
+      <li><code>predicate</code>: object binding the canonical document digest, format version, subject metadata, and tool details described below.</li>
+    </ul>
+
+    <h2>Predicate fields</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>canonical_digest</code></td>
+          <td>string</td>
+          <td>Canonical RFC 8785 (JCS) SHA-256 digest of the attested QLG document.</td>
+        </tr>
+        <tr>
+          <td><code>qlg</code></td>
+          <td>string</td>
+          <td>QLG format version matching <code>^1\.[0-9]+$</code> (current: <code>1.0</code>).</td>
+        </tr>
+        <tr>
+          <td><code>subject</code></td>
+          <td>object</td>
+          <td>QLG document header <code>subject</code> object conforming to the QLG schema.</td>
+        </tr>
+        <tr>
+          <td><code>tool.name</code></td>
+          <td>string</td>
+          <td>Scanner executable name recorded in the QLG header.</td>
+        </tr>
+        <tr>
+          <td><code>tool.version</code></td>
+          <td>string</td>
+          <td>Scanner version recorded in the QLG header.</td>
+        </tr>
+        <tr>
+          <td><code>tool.kb</code></td>
+          <td>object | null</td>
+          <td>Knowledge base metadata recorded in the QLG header.</td>
+        </tr>
+        <tr>
+          <td><code>tool.policies</code></td>
+          <td>array</td>
+          <td>Policy packs applied when generating the QLG document.</td>
+        </tr>
+        <tr>
+          <td><code>tool.config_digest</code></td>
+          <td>string | null</td>
+          <td>Digest of the effective scanner configuration, or <code>null</code> when unset.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Schema</h2>
+    <p>Normative document schema: <a href="../../schema/qlg/1.0.schema.json">https://qlens.kaoticon.com/schema/qlg/1.0.schema.json</a>.</p>
+    <p>Source repository: <a href="https://github.com/kaoticon/qlens">https://github.com/kaoticon/qlens</a>.</p>
+  </main>
+</body>
+</html>

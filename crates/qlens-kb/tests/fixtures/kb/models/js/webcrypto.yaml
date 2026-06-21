@@ -1,0 +1,33 @@
+# Breadcrumb: qlens-kb / models/js/webcrypto.yaml
+model: js.webcrypto
+library:
+  ecosystem: js
+  purl: pkg:generic/w3c-webcrypto
+maturity: stable
+refs:
+- https://www.w3.org/TR/WebCryptoAPI/
+functions:
+  webcrypto.SubtleCrypto.digest:
+    symbols:
+    - webcrypto.SubtleCrypto.digest
+    - node:crypto.webcrypto.subtle.digest
+    - crypto.webcrypto.subtle.digest
+    - node:crypto.subtle.digest
+    - crypto.subtle.digest
+    - globalThis.crypto.subtle.digest
+    - window.crypto.subtle.digest
+    params:
+    - index: 0
+      meaning: algorithm
+    - index: 1
+      meaning: data_in
+    operation: hash
+tests:
+- repo: https://github.com/nextauthjs/next-auth
+  commit: a1a16a5a7780488c7449feece410033f445d0b31
+  path: packages/core/src/lib/utils/web.ts
+  span: L102-L102
+  symbol: webcrypto.SubtleCrypto.digest
+  expected_operation: hash
+  expected_algorithm: sha-256
+  source_sha256: sha256:32e8d82a68fad7f0f8d09411d16fcd565ed23e5976725f1d5404688159105072

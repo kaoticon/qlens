@@ -1,0 +1,41 @@
+- id: sha-1
+  family: SHA-1
+  primitive: hash
+  maturity: stable
+  operations:
+  - hash
+  classical_security:
+    fixed: 63
+  quantum:
+    status: grover_reduced
+    effective_bits: 42
+  oids:
+  - 1.3.14.3.2.26
+  cyclonedx:
+    algorithmFamily: SHA-1
+    primitive: hash
+  refs:
+  - FIPS 180-4
+  - NIST SP 800-131A Rev. 2
+- id: sha-256
+  family: SHA-2
+  primitive: hash
+  maturity: stable
+  operations:
+  - hash
+  classical_security:
+    fixed: 128
+  quantum:
+    status: grover_reduced
+    effective_bits: 85
+    note: BHT collision attack lowers quantum collision resistance from 128 to ~85 bits (2^85); preimage is 128 bits
+  oids:
+  - 2.16.840.1.101.3.4.2.1
+  codepoints:
+    cose_alg: -16
+  cyclonedx:
+    algorithmFamily: SHA-2
+    primitive: hash
+    parameterSetIdentifier: '256'
+  refs:
+  - FIPS 180-4

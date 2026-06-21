@@ -1,0 +1,5759 @@
+{
+  "$defs": {
+    "AgilityContextDelta": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "comparable": {
+              "const": false
+            }
+          },
+          "required": [
+            "comparable"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "algorithm_selection": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "certificates": {
+              "$ref": "#/$defs/certificateContextDelta"
+            },
+            "horizon_days": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "keys_by_storage": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "method": {
+              "pattern": "^agility-context@[0-9]+$",
+              "type": "string"
+            },
+            "negotiation": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "posture": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "stored_format": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "method",
+            "horizon_days",
+            "posture",
+            "keys_by_storage",
+            "certificates",
+            "negotiation",
+            "stored_format",
+            "algorithm_selection"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AgilityDelta": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "comparable": {
+              "const": false
+            }
+          },
+          "required": [
+            "comparable"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "after": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "before": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "delta": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "method": {
+              "pattern": "^agility@[0-9]+$",
+              "type": "string"
+            },
+            "sub_scores": {
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "method",
+            "before",
+            "after",
+            "delta"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AssessmentDelta": {
+      "description": "Policy verdict transition for an entity between `base` and `head` (`#/$defs/change/properties/assessment_delta/items`).",
+      "properties": {
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/verdict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Policy verdict in `head` (`None` if not assessed in `head`)."
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/verdict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Policy verdict in `base` (`None` if not assessed in `base`)."
+        },
+        "policy": {
+          "description": "Policy pack identifier (`<id>@<version>`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "policy"
+      ],
+      "type": "object"
+    },
+    "ByteSpan": {
+      "additionalProperties": false,
+      "description": "0-based, end-exclusive byte offset range within an addressed binary or archive entry.",
+      "properties": {
+        "end": {
+          "description": "0-based exclusive end byte offset (`end >= start`).",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "start": {
+          "description": "0-based inclusive start byte offset.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "type": "object"
+    },
+    "CandidateVerdict": {
+      "description": "Candidate-specific verdict computed for `needs_review` assessments.",
+      "properties": {
+        "value": {
+          "description": "Candidate value evaluated against the policy rule."
+        },
+        "verdict": {
+          "$ref": "#/$defs/verdict",
+          "description": "Verdict produced for this candidate value."
+        }
+      },
+      "required": [
+        "value",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "ClassificationAlternative": {
+      "description": "Alternative candidate inside [`Classified`].",
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/confidence",
+          "description": "Confidence allocated to this alternative."
+        },
+        "value": {
+          "$ref": "#/$defs/purposeEnum",
+          "description": "Alternative value."
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "type": "object"
+    },
+    "CommandResult": {
+      "description": "Verification command exit record.",
+      "properties": {
+        "command": {
+          "description": "Executed command string.",
+          "type": "string"
+        },
+        "duration_ms": {
+          "description": "Elapsed wall-clock runtime in milliseconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "exit_code": {
+          "description": "Process exit code.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "command",
+        "exit_code"
+      ],
+      "type": "object"
+    },
+    "ConfigId": {
+      "pattern": "^cfg:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "DetailValue": {
+      "anyOf": [
+        {
+          "description": "Null value.",
+          "type": "null"
+        },
+        {
+          "description": "Boolean value.",
+          "type": "boolean"
+        },
+        {
+          "description": "Signed 64-bit integer.",
+          "type": "integer"
+        },
+        {
+          "description": "Unsigned 64-bit integer.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "description": "String value.",
+          "type": "string"
+        },
+        {
+          "description": "Ordered array of detail values.",
+          "items": {
+            "$ref": "#/$defs/DetailValue"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/DetailValue"
+          },
+          "description": "Sorted map of detail fields.",
+          "type": "object"
+        }
+      ],
+      "description": "Structured JSON-subset value for `Evidence.detail`, `cyclonedx`, and algorithm `params`."
+    },
+    "DocUrn": {
+      "pattern": "^urn:qlg:(scan|assessment|diff):[0-9A-HJKMNP-TV-Z]{26}$",
+      "type": "string"
+    },
+    "FileDigest": {
+      "description": "File digest entry recording the expected base file content for safe patch application.",
+      "properties": {
+        "digest": {
+          "$ref": "#/$defs/digest",
+          "description": "Expected content digest before applying edits."
+        },
+        "path": {
+          "$ref": "#/$defs/RepoPath",
+          "description": "Workspace-relative file path."
+        }
+      },
+      "required": [
+        "path",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "FormatVersion": {
+      "pattern": "^1\\.[0-9]+$",
+      "type": "string"
+    },
+    "Highlight": {
+      "additionalProperties": false,
+      "description": "Half-open UTF-8 byte offsets into a displayed site excerpt.",
+      "properties": {
+        "end": {
+          "description": "Exclusive UTF-8 byte offset.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "start": {
+          "description": "Inclusive UTF-8 byte offset.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "type": "object"
+    },
+    "ImageSubject": {
+      "additionalProperties": false,
+      "description": "Container image metadata attached to an `image` subject (`subject.image` in QLG 1.0).",
+      "properties": {
+        "digest": {
+          "$ref": "#/$defs/digest",
+          "description": "Image manifest digest (`sha256:<hex>`)."
+        },
+        "platform": {
+          "description": "Resolved OCI platform string (`<os>/<arch>[/<variant>]`, e.g. `\"linux/amd64\"`).",
+          "type": "string"
+        },
+        "reference": {
+          "description": "Optional image reference or tag (`<registry>/<repo>:<tag>`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "platform"
+      ],
+      "type": "object"
+    },
+    "KbRef": {
+      "additionalProperties": true,
+      "description": "Knowledge Base bundle reference embedded inside [`ToolInfo`].",
+      "properties": {
+        "digest": {
+          "$ref": "#/$defs/digest",
+          "description": "Content digest of the KB bundle."
+        },
+        "provenance": {
+          "$ref": "#/$defs/kbProvenance",
+          "description": "Effective KB provenance chain when layers or local overlays were applied."
+        },
+        "version": {
+          "description": "KB release or bundle version string.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "KeyBinding": {
+      "description": "Key binding attached to a cryptographic usage or configuration.",
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/keyId",
+          "description": "Linked key asset when available."
+        },
+        "flow": {
+          "$ref": "#/$defs/flowId",
+          "description": "Data-flow path explaining the key origin."
+        },
+        "origin": {
+          "$ref": "#/$defs/keyOrigin",
+          "description": "How the key was obtained."
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "type": "object"
+    },
+    "LibraryRef": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/componentId",
+          "description": "Software component (`c:<b32>`)."
+        },
+        {
+          "$ref": "#/$defs/libId",
+          "description": "In-house wrapper library asset (`lib:<b32>`)."
+        }
+      ],
+      "description": "Reference to the component or in-house wrapper providing a usage's implementation."
+    },
+    "LocationProjection": {
+      "additionalProperties": false,
+      "description": "Projected source location snapshot recorded when a changed usage's site location moved.",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/RepoPath",
+          "description": "File path at this snapshot."
+        },
+        "range": {
+          "$ref": "#/$defs/Range",
+          "description": "Source range at this snapshot."
+        },
+        "site": {
+          "$ref": "#/$defs/siteId",
+          "description": "Site identifier corresponding to this location snapshot."
+        }
+      },
+      "required": [
+        "site",
+        "file",
+        "range"
+      ],
+      "type": "object"
+    },
+    "ModelRef": {
+      "description": "Reference to a KB API model ID and version.",
+      "properties": {
+        "id": {
+          "description": "Model identifier (for example `java.jca.cipher`).",
+          "type": "string"
+        },
+        "version": {
+          "description": "Model version string.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "Observation": {
+      "description": "Neutral classical-hygiene observation emitted on a usage.",
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/confidence",
+          "description": "Calibrated confidence in this observation."
+        },
+        "evidence": {
+          "description": "Evidence items supporting this observation.",
+          "items": {
+            "$ref": "#/$defs/evidenceId"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/ObservationId",
+          "description": "Canonical observation identifier (e.g., `static_iv`, `nonce_reuse`)."
+        }
+      },
+      "required": [
+        "id",
+        "confidence",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "ObservationId": {
+      "pattern": "^[a-z_]+$",
+      "type": "string"
+    },
+    "Oid": {
+      "pattern": "^[0-2](\\.[0-9]+)+$",
+      "type": "string"
+    },
+    "ParamValue": {
+      "anyOf": [
+        {
+          "description": "Boolean flag value.",
+          "type": "boolean"
+        },
+        {
+          "description": "Signed 64-bit integer value (key size, iterations, tag length, etc.).",
+          "type": "integer"
+        },
+        {
+          "description": "String value (algorithm name, mode, curve, padding, etc.).",
+          "type": "string"
+        },
+        {
+          "description": "Ordered list of string values (for example TLS groups or cipher suites).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "Scalar or list value used for algorithm and usage parameters."
+    },
+    "PatchSeries": {
+      "description": "Series linkage metadata on a stage [`Patch`].",
+      "properties": {
+        "depends_on": {
+          "default": [],
+          "description": "Prior stage patch IDs that must precede this stage.",
+          "items": {
+            "$ref": "#/$defs/patchId"
+          },
+          "type": "array"
+        },
+        "entry_evidence": {
+          "default": [],
+          "description": "Entry deployment evidence required before offering/applying this stage.",
+          "items": {
+            "$ref": "#/$defs/seriesEvidence"
+          },
+          "type": "array"
+        },
+        "exit_evidence": {
+          "default": [],
+          "description": "Exit deployment evidence required before advancing beyond this stage.",
+          "items": {
+            "$ref": "#/$defs/seriesEvidence"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/seriesId",
+          "description": "Parent series identifier (`ps:<b32>`)."
+        },
+        "kind": {
+          "$ref": "#/$defs/stageKind",
+          "description": "Stage kind within the series."
+        },
+        "stage": {
+          "description": "1-based stage index (`1..=4`).",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "stage",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "Prerequisite": {
+      "description": "Component version prerequisite for executing a remediation or applying a patch.",
+      "properties": {
+        "component": {
+          "description": "Component purl or name (`pkg:generic/jdk@21.0.5`).",
+          "type": "string"
+        },
+        "required": {
+          "description": "Required version constraint (for example `>=24`).",
+          "type": "string"
+        },
+        "upgrade": {
+          "$ref": "#/$defs/prerequisiteUpgrade",
+          "description": "Distance between current version and `required`."
+        }
+      },
+      "required": [
+        "component",
+        "required"
+      ],
+      "type": "object"
+    },
+    "PriorityAlternative": {
+      "additionalProperties": true,
+      "description": "Counterfactual priority outcome when `Priority::uncertain` is `true`.",
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/priorityLevel",
+          "description": "Alternative priority level if unknowns resolve benignly."
+        },
+        "rule": {
+          "description": "Rule ID that would match in that case.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "rule"
+      ],
+      "type": "object"
+    },
+    "PriorityDelta": {
+      "description": "Priority level transition for a usage between `base` and `head` (`#/$defs/change/properties/priority_delta`).",
+      "properties": {
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/priorityLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Priority level in `head` (`None` if not prioritized in `head`)."
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/priorityLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Priority level in `base` (`None` if not prioritized in `base`)."
+        }
+      },
+      "type": "object"
+    },
+    "PriorityPackRef": {
+      "additionalProperties": true,
+      "description": "Priority pack provenance (`#/$defs/priority/properties/pack`).",
+      "properties": {
+        "digest": {
+          "$ref": "#/$defs/digest",
+          "description": "SHA-256 or BLAKE3 content digest."
+        },
+        "id": {
+          "description": "Priority pack identifier (for example `qlens-default`).",
+          "type": "string"
+        },
+        "version": {
+          "description": "Priority pack version string.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "Purl": {
+      "pattern": "^pkg:",
+      "type": "string"
+    },
+    "Range": {
+      "description": "1-based line and Unicode-scalar column source range.\n\n`end` is exclusive for non-empty ranges and equals `start` for point or\nartifact anchor sites.",
+      "properties": {
+        "end": {
+          "$ref": "#/$defs/position",
+          "description": "Exclusive end position for non-empty ranges, or equal to `start` for point/artifact anchor sites."
+        },
+        "start": {
+          "$ref": "#/$defs/position",
+          "description": "Inclusive 1-based start position."
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "type": "object"
+    },
+    "RemediationDecisionMetrics": {
+      "description": "Summary of remediation decision coverage across findings (`metrics.remediation_decisions`).",
+      "properties": {
+        "by_outcome": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "Counts grouped by [`DecisionOutcome`].",
+          "type": "object"
+        },
+        "computed": {
+          "description": "Findings with a computed remediation decision.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "in_scope": {
+          "description": "Distinct findings requiring a remediation decision.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "in_scope",
+        "computed",
+        "by_outcome"
+      ],
+      "type": "object"
+    },
+    "RemediationSeriesStage": {
+      "description": "Single stage state inside [`RemediationSeries`] (`#/$defs/remediation/properties/series/properties/stages`).",
+      "properties": {
+        "entry_evidence": {
+          "default": [],
+          "description": "Evidence required before entering or applying this stage.",
+          "items": {
+            "$ref": "#/$defs/seriesEvidence"
+          },
+          "type": "array"
+        },
+        "exit_evidence": {
+          "default": [],
+          "description": "Evidence required before advancing past this stage.",
+          "items": {
+            "$ref": "#/$defs/seriesEvidence"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/$defs/stageKind",
+          "description": "Ordered stage kind."
+        },
+        "missing_evidence": {
+          "default": [],
+          "description": "Missing evidence currently blocking progression.",
+          "items": {
+            "$ref": "#/$defs/seriesEvidence"
+          },
+          "type": "array"
+        },
+        "patch": {
+          "$ref": "#/$defs/patchId",
+          "description": "Generated or linked patch ID for patch-bearing stages."
+        },
+        "stage": {
+          "description": "1-based stage index (`1..=4`).",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "status": {
+          "$ref": "#/$defs/seriesStageStatus",
+          "description": "Current lifecycle state of this stage."
+        }
+      },
+      "required": [
+        "stage",
+        "kind",
+        "status"
+      ],
+      "type": "object"
+    },
+    "RepoPath": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "RescanSummary": {
+      "description": "Re-scan diff summary recorded inside [`PatchVerification`].",
+      "properties": {
+        "fixed_usages": {
+          "description": "Usage IDs fixed by the patch.",
+          "items": {
+            "$ref": "#/$defs/usageId"
+          },
+          "type": "array"
+        },
+        "new_findings": {
+          "description": "Any newly introduced findings (must be empty for `Passed`).",
+          "items": {
+            "$ref": "#/$defs/usageId"
+          },
+          "type": "array"
+        },
+        "worsened": {
+          "description": "Any usages whose status worsened (must be empty for `Passed`).",
+          "items": {
+            "$ref": "#/$defs/usageId"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "fixed_usages",
+        "new_findings",
+        "worsened"
+      ],
+      "type": "object"
+    },
+    "SnippetHint": {
+      "description": "Language-specific code snippet hint attached to a [`Remediation`].",
+      "properties": {
+        "language": {
+          "description": "Target programming or config language.",
+          "type": "string"
+        },
+        "text": {
+          "description": "Example replacement snippet text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "language",
+        "text"
+      ],
+      "type": "object"
+    },
+    "Stats": {
+      "additionalProperties": true,
+      "description": "Scan counts and timings (`stats`, excluded from [`crate::canonical_digest`]).",
+      "properties": {
+        "duration_ms": {
+          "description": "Elapsed wall-clock duration in milliseconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "files_scanned": {
+          "description": "Total files scanned.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "policy_unmatched": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "Per-policy-pack count of usages that matched no rule of that pack. Omitted on merged documents.",
+          "type": "object"
+        },
+        "tier_conflicts": {
+          "description": "Number of Tier 1 vs Tier 2 symbol resolution disagreements.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "usages": {
+          "description": "Total usage records emitted.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "TextEdit": {
+      "description": "Single structured replacement edit inside a [`Patch`].",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/RepoPath",
+          "description": "Workspace-relative file path."
+        },
+        "range": {
+          "$ref": "#/$defs/Range",
+          "description": "1-based range replaced by `replacement`."
+        },
+        "replacement": {
+          "description": "Replacement text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "range",
+        "replacement"
+      ],
+      "type": "object"
+    },
+    "ThenTransition": {
+      "description": "Future verdict transition after a deprecation deadline (`#/$defs/assessment/properties/then`).",
+      "properties": {
+        "deadline": {
+          "$ref": "#/$defs/date",
+          "description": "Effective deadline date."
+        },
+        "verdict": {
+          "$ref": "#/$defs/verdict",
+          "description": "Target verdict once the transition deadline passes."
+        }
+      },
+      "required": [
+        "verdict",
+        "deadline"
+      ],
+      "type": "object"
+    },
+    "Timestamp": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "UsageGuidanceMetrics": {
+      "description": "Summary of policy-free usage guidance coverage (`metrics.usage_guidance`).",
+      "properties": {
+        "inventory_usages": {
+          "description": "Total usages present in the document inventory.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "usages_with_guidance": {
+          "description": "Distinct usages carrying at least one policy-free manual guidance plan.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "usages_with_guidance",
+        "inventory_usages"
+      ],
+      "type": "object"
+    },
+    "Value2": {
+      "description": "Tri-state value representing resolved, defaulted, or explicitly unresolved attributes.",
+      "oneOf": [
+        {
+          "description": "Determined statically from code, configuration, or artifacts.",
+          "properties": {
+            "flows": {
+              "description": "Data-flow paths that established this value.",
+              "items": {
+                "$ref": "#/$defs/flowId"
+              },
+              "type": "array"
+            },
+            "state": {
+              "const": "resolved",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/ParamValue",
+              "description": "Resolved value."
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Omitted in code and resolved from a known default.",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/defaultSource",
+              "description": "Origin of the default."
+            },
+            "state": {
+              "const": "defaulted",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/ParamValue",
+              "description": "Applied default value."
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Could not be resolved statically.",
+          "properties": {
+            "candidates": {
+              "description": "Narrowed candidate values, if any.",
+              "items": {
+                "$ref": "#/$defs/ParamValue"
+              },
+              "type": "array"
+            },
+            "reason": {
+              "$ref": "#/$defs/unresolvedReason",
+              "description": "Reason resolution stopped."
+            },
+            "state": {
+              "const": "unresolved",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "candidates"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Value3": {
+      "description": "Tri-state value representing resolved, defaulted, or explicitly unresolved attributes.",
+      "oneOf": [
+        {
+          "description": "Determined statically from code, configuration, or artifacts.",
+          "properties": {
+            "flows": {
+              "description": "Data-flow paths that established this value.",
+              "items": {
+                "$ref": "#/$defs/flowId"
+              },
+              "type": "array"
+            },
+            "state": {
+              "const": "resolved",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/calg",
+              "description": "Resolved value."
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Omitted in code and resolved from a known default.",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/defaultSource",
+              "description": "Origin of the default."
+            },
+            "state": {
+              "const": "defaulted",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/calg",
+              "description": "Applied default value."
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Could not be resolved statically.",
+          "properties": {
+            "candidates": {
+              "description": "Narrowed candidate values, if any.",
+              "items": {
+                "$ref": "#/$defs/calg"
+              },
+              "type": "array"
+            },
+            "reason": {
+              "$ref": "#/$defs/unresolvedReason",
+              "description": "Reason resolution stopped."
+            },
+            "state": {
+              "const": "unresolved",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "candidates"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Value4": {
+      "description": "Tri-state value representing resolved, defaulted, or explicitly unresolved attributes.",
+      "oneOf": [
+        {
+          "description": "Determined statically from code, configuration, or artifacts.",
+          "properties": {
+            "flows": {
+              "description": "Data-flow paths that established this value.",
+              "items": {
+                "$ref": "#/$defs/flowId"
+              },
+              "type": "array"
+            },
+            "state": {
+              "const": "resolved",
+              "type": "string"
+            },
+            "value": {
+              "description": "Resolved value."
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Omitted in code and resolved from a known default.",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/defaultSource",
+              "description": "Origin of the default."
+            },
+            "state": {
+              "const": "defaulted",
+              "type": "string"
+            },
+            "value": {
+              "description": "Applied default value."
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Could not be resolved statically.",
+          "properties": {
+            "candidates": {
+              "description": "Narrowed candidate values, if any.",
+              "items": true,
+              "type": "array"
+            },
+            "reason": {
+              "$ref": "#/$defs/unresolvedReason",
+              "description": "Reason resolution stopped."
+            },
+            "state": {
+              "const": "unresolved",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "candidates"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "agilityContext": {
+      "description": "Repository cryptographic agility context summary (`metrics.agility_context`, `agility-context@1`).",
+      "properties": {
+        "algorithm_selection": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "Component algorithm-selection counts.",
+          "type": "object"
+        },
+        "certificates": {
+          "$ref": "#/$defs/certificateContextCounts",
+          "description": "Document certificate signature and expiration horizon counts."
+        },
+        "inventory_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/apiCallCoverageStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "keys_by_storage": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "Document key asset counts by storage kind.",
+          "type": "object"
+        },
+        "method": {
+          "description": "Method identifier (for example `\"agility-context@1\"`).",
+          "pattern": "^agility-context@[0-9]+$",
+          "type": "string"
+        },
+        "negotiation": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "Negotiated usage floor counts.",
+          "type": "object"
+        },
+        "posture": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "In-scope usage transition posture counts.",
+          "type": "object"
+        },
+        "stored_format": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "Stored-format identification counts.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "posture",
+        "keys_by_storage",
+        "certificates",
+        "negotiation",
+        "stored_format",
+        "algorithm_selection"
+      ],
+      "type": "object"
+    },
+    "annotation": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "suppression"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "minLength": 10,
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "attestation"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "author": {
+                "properties": {
+                  "type": {
+                    "const": "human"
+                  }
+                },
+                "type": "object"
+              },
+              "subject": {
+                "$ref": "#/$defs/seriesId"
+              }
+            },
+            "required": [
+              "attestation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "attestation": {
+                "properties": {
+                  "evidence": {
+                    "const": "no_legacy_writes_since"
+                  }
+                },
+                "type": "object"
+              },
+              "kind": {
+                "const": "attestation"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "attestation": {
+                "properties": {
+                  "value": {
+                    "format": "date-time",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "description": "Human or assistant annotation layered atop QLG facts (`#/$defs/annotation`).",
+      "properties": {
+        "attestation": {
+          "description": "Attestation details (required when `kind == Attestation`).",
+          "properties": {
+            "evidence": {
+              "$ref": "#/$defs/seriesEvidence",
+              "description": "Attested evidence identifier from the closed `SeriesEvidence` set."
+            },
+            "stage": {
+              "description": "Optional 1-based stage index targeted by the attestation.",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "value": {
+              "description": "Optional value (for example an RFC 3339 timestamp for `no_legacy_writes_since`).",
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "evidence"
+          ],
+          "type": "object"
+        },
+        "author": {
+          "description": "Author provenance.",
+          "oneOf": [
+            {
+              "description": "Human author.",
+              "properties": {
+                "name": {
+                  "description": "Reviewer name or email.",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "human",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "name"
+              ],
+              "type": "object"
+            },
+            {
+              "description": "LLM assistant author.",
+              "properties": {
+                "model": {
+                  "description": "Model name.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Assistant identifier.",
+                  "type": "string"
+                },
+                "prompt_digest": {
+                  "$ref": "#/$defs/digest",
+                  "description": "Digest of the sanitized prompt."
+                },
+                "type": {
+                  "const": "llm",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "name",
+                "model",
+                "prompt_digest"
+              ],
+              "type": "object"
+            },
+            {
+              "description": "Automated tool author.",
+              "properties": {
+                "name": {
+                  "description": "Tool identifier.",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "tool",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "name"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "body": {
+          "description": "Annotation text body (`>= 10` chars when `kind == Suppression`).",
+          "type": "string"
+        },
+        "created": {
+          "$ref": "#/$defs/Timestamp",
+          "description": "Creation timestamp (RFC 3339)."
+        },
+        "expires": {
+          "$ref": "#/$defs/date",
+          "description": "Optional suppression expiration date."
+        },
+        "id": {
+          "$ref": "#/$defs/annotationId",
+          "description": "Content-addressed annotation ID (`n:<b32>`)."
+        },
+        "kind": {
+          "description": "Annotation category.",
+          "enum": [
+            "suppression",
+            "triage",
+            "explanation",
+            "data_lifetime",
+            "note",
+            "purpose",
+            "wrapper",
+            "attestation"
+          ]
+        },
+        "rule": {
+          "description": "Optional policy rule ID (or `\"*\"`) targeted by a `suppression` annotation.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "source": {
+          "description": "Optional origin pointer (for example `inline:src/...:87`).",
+          "type": "string"
+        },
+        "subject": {
+          "$ref": "#/$defs/anyEntityId",
+          "description": "Subject entity ID (including [`SeriesId`] for [`AnnotationKind::Attestation`])."
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "kind",
+        "author",
+        "body",
+        "created"
+      ],
+      "type": "object"
+    },
+    "annotationId": {
+      "pattern": "^n:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "anyEntityId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/assetId"
+        },
+        {
+          "$ref": "#/$defs/componentId"
+        },
+        {
+          "$ref": "#/$defs/usageId"
+        },
+        {
+          "$ref": "#/$defs/siteId"
+        },
+        {
+          "$ref": "#/$defs/ConfigId"
+        },
+        {
+          "$ref": "#/$defs/seriesId"
+        }
+      ]
+    },
+    "apiCall": {
+      "description": "Structured cryptographic API call record attached to an exact call site (`site.api_call`).",
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "description": "Normalized, non-sensitive argument parameter observations extracted directly at this call site.",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "$ref": "#/$defs/Value2"
+            }
+          },
+          "type": "object"
+        },
+        "condition": {
+          "description": "Optional control-flow branch or path condition qualifying this call expression.",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence",
+          "description": "Calibrated confidence in this call binding."
+        },
+        "evidence": {
+          "description": "Supporting evidence IDs (`e:<b32>`).",
+          "items": {
+            "$ref": "#/$defs/evidenceId"
+          },
+          "type": "array"
+        },
+        "library": {
+          "$ref": "#/$defs/LibraryRef",
+          "description": "Providing software component or in-house library asset."
+        },
+        "model": {
+          "$ref": "#/$defs/ModelRef",
+          "description": "Matched KB API model reference, when bound to a model."
+        },
+        "observations": {
+          "description": "Neutral classical-hygiene observations directly evidenced at this call site.",
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "type": "array"
+        },
+        "ordinal": {
+          "description": "Optional 0-based deterministic source ordinal disambiguating same-line or nested call expressions.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reachability": {
+          "$ref": "#/$defs/reachability",
+          "description": "Static reachability of the call site from application entry points."
+        },
+        "resolution": {
+          "$ref": "#/$defs/calleeResolution",
+          "description": "Callee symbol resolution outcome (`resolved`, `candidate_set`, or `unresolved`)."
+        },
+        "role": {
+          "$ref": "#/$defs/apiCallRole",
+          "description": "Cryptographic lifecycle role of this API call expression."
+        },
+        "tier": {
+          "$ref": "#/$defs/tier",
+          "description": "Type-resolution tier (`0`, `1`, or `2`) for this call site."
+        }
+      },
+      "required": [
+        "role",
+        "resolution",
+        "reachability"
+      ],
+      "type": "object"
+    },
+    "apiCallCoverageEntry": {
+      "description": "Per-component, per-language, or per-input coverage entry inside [`ApiCallInventory`].",
+      "properties": {
+        "call_sites": {
+          "description": "Optional number of API call sites captured in this slice.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "component": {
+          "$ref": "#/$defs/componentId",
+          "description": "Optional component ID (`c:<b32>`) covered by this slice."
+        },
+        "configurations": {
+          "description": "Optional number of configuration-only records extracted in this slice.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "files_analyzed": {
+          "description": "Optional number of files analyzed in this slice.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "language": {
+          "description": "Optional language or analyzer domain (for example `\"java\"`, `\"python\"`, `\"go\"`, `\"binary\"`).",
+          "type": "string"
+        },
+        "operations": {
+          "description": "Optional number of completed operations assembled in this slice.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reason": {
+          "description": "Explicit explanation when `status` is `partial`, `not_applicable`, or `not_collected`.",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/apiCallCoverageStatus",
+          "description": "Coverage status for this slice (`complete`, `partial`, `not_applicable`, or `not_collected`)."
+        },
+        "target": {
+          "description": "Optional constituent subject name, path, or root digest (used in merged composite scans).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "apiCallCoverageStatus": {
+      "description": "Coverage status for API-call inventory collection (`scope.api_call_inventory`).",
+      "enum": [
+        "complete",
+        "partial",
+        "not_applicable",
+        "not_collected"
+      ]
+    },
+    "apiCallInventory": {
+      "description": "Producer coverage metadata for API-call inventory collection (`scope.api_call_inventory`).",
+      "properties": {
+        "call_sites": {
+          "description": "Total count of sites carrying `site.api_call` in the document.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "collected": {
+          "description": "Whether API-call inventory collection was active during scanning.",
+          "type": "boolean"
+        },
+        "configurations": {
+          "description": "Total count of incomplete configuration-only records (`site.configurations[]`) in the document.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "entries": {
+          "description": "Per-component, per-language, or per-constituent coverage breakdown entries.",
+          "items": {
+            "$ref": "#/$defs/apiCallCoverageEntry"
+          },
+          "type": "array"
+        },
+        "operations": {
+          "description": "Total count of assembled operation `usages` in the document.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "out_of_scope": {
+          "description": "Total count of discovered files outside supported analyzer scope.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "protocol_version": {
+          "description": "Protocol used to assemble and count facts. Absent in historical scans.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "reasons": {
+          "description": "Explicit reasons for any partial, not-applicable, or uncollected inputs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/apiCallCoverageStatus",
+          "description": "Aggregate call-collection coverage status across the scanned scope."
+        }
+      },
+      "required": [
+        "collected",
+        "status",
+        "call_sites",
+        "operations",
+        "configurations"
+      ],
+      "type": "object"
+    },
+    "apiCallRole": {
+      "description": "Cryptographic lifecycle role of an API call expression.",
+      "enum": [
+        "factory",
+        "parameter_descriptor",
+        "configure",
+        "update",
+        "terminal",
+        "one_shot",
+        "key_generation",
+        "key_load",
+        "unknown"
+      ]
+    },
+    "assessment": {
+      "additionalProperties": true,
+      "description": "Policy assessment layered over facts (`#/$defs/assessment`).",
+      "properties": {
+        "candidate_verdicts": {
+          "description": "Candidate verdicts when `verdict == needs_review`.",
+          "items": {
+            "$ref": "#/$defs/CandidateVerdict"
+          },
+          "type": "array"
+        },
+        "configuration_id": {
+          "$ref": "#/$defs/ConfigId",
+          "description": "Optional configuration record identifier when assessing a standalone configuration."
+        },
+        "cwe": {
+          "description": "Optional CWE taxonomy identifiers attached by the policy rule.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "deadline": {
+          "$ref": "#/$defs/date",
+          "description": "Transition or compliance deadline, if applicable."
+        },
+        "decision": {
+          "$ref": "#/$defs/remediationDecision",
+          "description": "Computed remediation disposition for this assessment under the effective target."
+        },
+        "id": {
+          "$ref": "#/$defs/assessmentId",
+          "description": "Assessment identifier (`a:<b32>`)."
+        },
+        "policy": {
+          "$ref": "#/$defs/policyRef",
+          "description": "Policy pack version and digest that produced this verdict."
+        },
+        "rationale": {
+          "description": "Human-readable explanation of why the rule matched.",
+          "type": "string"
+        },
+        "refs": {
+          "description": "Optional non-CWE external reference identifiers attached by the policy rule.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "remediation": {
+          "description": "Bound remediation plan IDs.",
+          "items": {
+            "$ref": "#/$defs/remediationId"
+          },
+          "type": "array"
+        },
+        "rule": {
+          "description": "Matching rule identifier inside the policy pack.",
+          "type": "string"
+        },
+        "rule_recipes": {
+          "description": "Recipes authorized by the policy rule. None denotes historical data without recorded provenance.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "subject": {
+          "$ref": "#/$defs/anyEntityId",
+          "description": "Evaluated fact entity (`asset`, `component`, `usage`, `site`, or `config`)."
+        },
+        "then": {
+          "$ref": "#/$defs/ThenTransition",
+          "description": "Scheduled verdict escalation after `deadline`."
+        },
+        "verdict": {
+          "$ref": "#/$defs/verdict",
+          "description": "Resulting policy verdict."
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "policy",
+        "rule",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "assessmentId": {
+      "pattern": "^a:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "asset": {
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "algorithm"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": true,
+            "description": "Cryptographic algorithm asset (`kind: algorithm`).\n\nKeyed solely by pure [`Calg`] identity (`calg:<registry-id>[@<parameter-set>]`). Parameter-\ndependent security strengths (such as AES-128 vs AES-256 or RSAES-OAEP SHA-1 vs SHA-256)\nintentionally remain on `Usage` and `ConfigurationRecord` so per-usage precision is never lost\nwhen multiple parameterizations share the same [`AlgorithmAsset`].",
+            "properties": {
+              "classical_bits": {
+                "description": "Classical security level in bits.",
+                "maximum": 65535,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "cyclonedx": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/DetailValue"
+                },
+                "description": "Precomputed CycloneDX `cryptoProperties`.",
+                "type": "object"
+              },
+              "family": {
+                "description": "Algorithm family (e.g., `AES`, `RSA`, `ML-KEM`).",
+                "type": "string"
+              },
+              "id": {
+                "$ref": "#/$defs/calg",
+                "description": "Canonical `calg:` identifier."
+              },
+              "nist_level": {
+                "description": "Optional NIST quantum security category (`0..=5`).",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              "oid": {
+                "$ref": "#/$defs/Oid",
+                "description": "Optional ASN.1 Object Identifier."
+              },
+              "parameter_set": {
+                "description": "Optional named parameter set.",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/DetailValue"
+                },
+                "description": "Canonical parameter map.",
+                "type": "object"
+              },
+              "primitive": {
+                "description": "CycloneDX primitive class (e.g., `ae`, `pke`, `kem`, `hash`).",
+                "type": "string"
+              },
+              "quantum": {
+                "$ref": "#/$defs/quantum",
+                "description": "Quantum security status."
+              },
+              "sites": {
+                "description": "Sites referencing this asset.",
+                "items": {
+                  "$ref": "#/$defs/siteId"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "family",
+              "primitive",
+              "quantum"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "key"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": true,
+            "description": "Cryptographic key asset (`kind: key`).",
+            "properties": {
+              "algorithm": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/calg"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "curve": {
+                "description": "Optional elliptic curve identifier.",
+                "type": "string"
+              },
+              "cyclonedx": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/DetailValue"
+                },
+                "description": "Precomputed CycloneDX `cryptoProperties`.",
+                "type": "object"
+              },
+              "encrypted_at_rest": {
+                "description": "Whether key material is encrypted at rest.",
+                "type": "boolean"
+              },
+              "id": {
+                "$ref": "#/$defs/keyId",
+                "description": "Key ID (`key:spki-sha256:<hex>` or `key:local:<b32>`)."
+              },
+              "key_type": {
+                "description": "Key role (`private`, `public`, or `secret`).",
+                "enum": [
+                  "private",
+                  "public",
+                  "secret"
+                ]
+              },
+              "sites": {
+                "description": "Sites where this key asset appears.",
+                "items": {
+                  "$ref": "#/$defs/siteId"
+                },
+                "type": "array"
+              },
+              "size": {
+                "description": "Optional key size in bits (`>= 1`).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "storage": {
+                "description": "Storage backend category.",
+                "enum": [
+                  "file",
+                  "keystore",
+                  "kms",
+                  "hsm",
+                  "literal",
+                  "config",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "key_type",
+              "storage"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "certificate"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": true,
+            "description": "X.509 certificate asset (`kind: certificate`).",
+            "properties": {
+              "cyclonedx": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/DetailValue"
+                },
+                "description": "Precomputed CycloneDX `cryptoProperties`.",
+                "type": "object"
+              },
+              "ext_key_usage": {
+                "description": "Extended Key Usage OIDs or names.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "id": {
+                "$ref": "#/$defs/certId",
+                "description": "Certificate SHA-256 ID (`cert:sha256:<hex>`)."
+              },
+              "issuer": {
+                "description": "Issuer distinguished name.",
+                "type": "string"
+              },
+              "issuer_certificate": {
+                "$ref": "#/$defs/certId",
+                "description": "Resolved issuer certificate ID, when in scope."
+              },
+              "key_usage": {
+                "description": "Key Usage flags.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "not_after": {
+                "$ref": "#/$defs/Timestamp",
+                "description": "Validity end timestamp (RFC 3339)."
+              },
+              "not_before": {
+                "$ref": "#/$defs/Timestamp",
+                "description": "Validity start timestamp (RFC 3339)."
+              },
+              "public_key": {
+                "$ref": "#/$defs/keyId",
+                "description": "Subject public key ID."
+              },
+              "self_signed": {
+                "description": "Whether this certificate is self-signed.",
+                "type": "boolean"
+              },
+              "serial": {
+                "description": "Optional hex serial number.",
+                "type": "string"
+              },
+              "signature_algorithm": {
+                "$ref": "#/$defs/calg",
+                "description": "Signature algorithm `calg`."
+              },
+              "sites": {
+                "description": "Sites referencing this certificate.",
+                "items": {
+                  "$ref": "#/$defs/siteId"
+                },
+                "type": "array"
+              },
+              "subject": {
+                "description": "Subject distinguished name.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "subject",
+              "issuer",
+              "not_before",
+              "not_after",
+              "public_key",
+              "signature_algorithm"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "protocol"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": true,
+            "description": "Protocol configuration asset (`kind: protocol`).",
+            "properties": {
+              "cipher_suites": {
+                "$ref": "#/$defs/value",
+                "description": "Enabled cipher suites."
+              },
+              "cyclonedx": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/DetailValue"
+                },
+                "description": "Precomputed CycloneDX `cryptoProperties`.",
+                "type": "object"
+              },
+              "groups": {
+                "$ref": "#/$defs/value",
+                "description": "Enabled key-exchange groups."
+              },
+              "id": {
+                "$ref": "#/$defs/protoId",
+                "description": "Protocol ID (`proto:<b32>`)."
+              },
+              "protocol": {
+                "description": "Protocol family (`tls`, `dtls`, `ssh`, `ipsec`, `jose`, `cose`, `saml`).",
+                "enum": [
+                  "tls",
+                  "dtls",
+                  "ssh",
+                  "ipsec",
+                  "jose",
+                  "cose",
+                  "saml"
+                ]
+              },
+              "role": {
+                "description": "Endpoint role (`client`, `server`, `both`, `unknown`).",
+                "enum": [
+                  "client",
+                  "server",
+                  "both",
+                  "unknown"
+                ]
+              },
+              "signature_algorithms": {
+                "$ref": "#/$defs/value",
+                "description": "Enabled signature algorithms."
+              },
+              "sites": {
+                "description": "Sites referencing this protocol configuration.",
+                "items": {
+                  "$ref": "#/$defs/siteId"
+                },
+                "type": "array"
+              },
+              "verify_peer": {
+                "description": "Whether peer verification is enabled.",
+                "type": "boolean"
+              },
+              "versions": {
+                "$ref": "#/$defs/value",
+                "description": "Enabled protocol versions."
+              }
+            },
+            "required": [
+              "id",
+              "protocol",
+              "role"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "library"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": true,
+            "description": "In-house cryptographic wrapper asset (`kind: library`, `subkind: in_house_wrapper`).",
+            "properties": {
+              "blast_radius": {
+                "description": "Call-site blast radius (`>= 1`).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "id": {
+                "$ref": "#/$defs/libId",
+                "description": "Library asset ID (`lib:<b32>`)."
+              },
+              "sites": {
+                "description": "Sites defining this wrapper.",
+                "items": {
+                  "$ref": "#/$defs/siteId"
+                },
+                "type": "array"
+              },
+              "subkind": {
+                "const": "in_house_wrapper"
+              },
+              "symbol": {
+                "description": "Fully qualified wrapper symbol.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "symbol",
+              "blast_radius",
+              "subkind"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "properties": {
+        "cyclonedx": {
+          "type": "object"
+        },
+        "kind": {
+          "description": "Top-level cryptographic asset discriminant (`kind` field).",
+          "enum": [
+            "algorithm",
+            "key",
+            "certificate",
+            "protocol",
+            "library"
+          ]
+        },
+        "sites": {
+          "items": {
+            "$ref": "#/$defs/siteId"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "assetId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/calg"
+        },
+        {
+          "$ref": "#/$defs/keyId"
+        },
+        {
+          "$ref": "#/$defs/certId"
+        },
+        {
+          "$ref": "#/$defs/protoId"
+        },
+        {
+          "$ref": "#/$defs/libId"
+        }
+      ]
+    },
+    "b32id": {
+      "pattern": "^[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "behaviorTestKind": {
+      "description": "Behavior-test category in KB recipes and QLG verification records.",
+      "enum": [
+        "round_trip",
+        "negative",
+        "negotiation_fallback",
+        "legacy_read"
+      ]
+    },
+    "behaviorTestOutcome": {
+      "description": "Per-test execution outcome recorded in `PatchVerification::behavior_tests`.",
+      "enum": [
+        "passed",
+        "failed",
+        "timed_out",
+        "skipped",
+        "not_run"
+      ]
+    },
+    "calg": {
+      "pattern": "^calg:[a-z0-9][a-z0-9-]*(@[A-Za-z0-9-]+)?$",
+      "type": "string"
+    },
+    "calleeResolution": {
+      "description": "Callee symbol resolution outcome for an [`ApiCallRecord`].",
+      "oneOf": [
+        {
+          "description": "Unambiguously bound to a single canonical callee symbol.",
+          "properties": {
+            "callee": {
+              "description": "Resolved canonical callee symbol (library/type/method identity; never raw source excerpts or secret literals).",
+              "minLength": 1,
+              "type": "string"
+            },
+            "state": {
+              "const": "resolved",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "callee"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Narrowed to a finite set of candidate callee symbols (for example overload or interface dispatch).",
+          "properties": {
+            "candidates": {
+              "description": "Candidate canonical callee symbols.",
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "state": {
+              "const": "candidate_set",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "candidates"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Syntactic invocation where the exact target callee symbol could not be resolved statically.",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/unresolvedReason",
+              "description": "Reason callee resolution stopped."
+            },
+            "state": {
+              "const": "unresolved",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "callerSetStatus": {
+      "enum": [
+        "none_observed",
+        "closed",
+        "open",
+        "partial"
+      ]
+    },
+    "callerWitnessDetail": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/callerWitnessRecord"
+        },
+        {
+          "$ref": "#/$defs/terminalCoverageRecord"
+        }
+      ]
+    },
+    "callerWitnessRecord": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "witness_kind": {
+                "const": "caller"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "caller_site"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "witness_kind": {
+                "const": "initializer"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "caller_site"
+              ]
+            },
+            "required": [
+              "initializer_site"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "callee_target": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "caller_site": {
+          "$ref": "#/$defs/siteId"
+        },
+        "correlated_evidence": {
+          "items": {
+            "$ref": "#/$defs/evidenceId"
+          },
+          "type": "array"
+        },
+        "direction": {
+          "$ref": "#/$defs/witnessDirection"
+        },
+        "initializer_site": {
+          "$ref": "#/$defs/siteId"
+        },
+        "origin_site": {
+          "$ref": "#/$defs/siteId"
+        },
+        "path_condition": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "proof_flow": {
+          "$ref": "#/$defs/flowId"
+        },
+        "proof_sites": {
+          "items": {
+            "$ref": "#/$defs/siteId"
+          },
+          "type": "array"
+        },
+        "receiver_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "record_type": {
+          "const": "witness"
+        },
+        "schema": {
+          "const": "caller-witness-v1"
+        },
+        "terminal_site": {
+          "$ref": "#/$defs/siteId"
+        },
+        "tier": {
+          "$ref": "#/$defs/tier"
+        },
+        "witness_kind": {
+          "$ref": "#/$defs/witnessKind"
+        }
+      },
+      "required": [
+        "schema",
+        "record_type",
+        "witness_kind",
+        "direction",
+        "terminal_site",
+        "origin_site",
+        "receiver_id",
+        "callee_target"
+      ],
+      "type": "object"
+    },
+    "certId": {
+      "pattern": "^cert:sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "certificateContextCounts": {
+      "description": "Document certificate signature and horizon expiration counts (`metrics.agility_context.certificates`).",
+      "properties": {
+        "deprecated_signature": {
+          "description": "Certificates signed with a policy-deprecated signature algorithm.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "disallowed_signature": {
+          "description": "Certificates signed with a policy-disallowed or non-compliant signature algorithm.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expiring_within_horizon": {
+          "description": "Certificates whose `not_after` falls within `horizon_days` of the evaluation reference time.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "horizon_days": {
+          "description": "Configured expiration horizon in days.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "deprecated_signature",
+        "disallowed_signature",
+        "expiring_within_horizon",
+        "horizon_days"
+      ],
+      "type": "object"
+    },
+    "certificateContextDelta": {
+      "description": "Signed integer deltas (`after - before`) of certificate context counts.",
+      "properties": {
+        "deprecated_signature": {
+          "description": "Change in `deprecated_signature` count.",
+          "type": "integer"
+        },
+        "disallowed_signature": {
+          "description": "Change in `disallowed_signature` count.",
+          "type": "integer"
+        },
+        "expiring_within_horizon": {
+          "description": "Change in `expiring_within_horizon` count.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "deprecated_signature",
+        "disallowed_signature",
+        "expiring_within_horizon"
+      ],
+      "type": "object"
+    },
+    "change": {
+      "description": "Single entity change record inside a QLG `diff` document (`#/$defs/change`).",
+      "properties": {
+        "after": {
+          "description": "Serialized entity snapshot in `head` (`Added` or `Changed`)."
+        },
+        "after_location": {
+          "$ref": "#/$defs/LocationProjection",
+          "description": "Projected source location in `head` when a changed usage's site moved."
+        },
+        "assessment_delta": {
+          "description": "Policy verdict transitions for this entity.",
+          "items": {
+            "$ref": "#/$defs/AssessmentDelta"
+          },
+          "type": "array"
+        },
+        "before": {
+          "description": "Serialized entity snapshot in `base` (`Removed` or `Changed`)."
+        },
+        "before_location": {
+          "$ref": "#/$defs/LocationProjection",
+          "description": "Projected source location in `base` when a changed usage's site moved."
+        },
+        "change": {
+          "description": "Change kind (`added`, `removed`, or `changed`).",
+          "enum": [
+            "added",
+            "removed",
+            "changed"
+          ]
+        },
+        "entity": {
+          "description": "Entity category (`usage`, `asset`, or `component`).",
+          "enum": [
+            "usage",
+            "asset",
+            "component"
+          ]
+        },
+        "fields": {
+          "description": "Sorted RFC 6901 JSON pointers of modified fields when `change == Changed`.",
+          "items": {
+            "pattern": "^(/[^/]*)+$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Canonical entity identifier.",
+          "type": "string"
+        },
+        "priority_delta": {
+          "$ref": "#/$defs/PriorityDelta",
+          "description": "Priority level transition for this usage."
+        },
+        "related": {
+          "description": "Optional related entity identifier (for example when a usage at the same site changed its semantic ID).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "change",
+        "entity",
+        "id"
+      ],
+      "type": "object"
+    },
+    "component": {
+      "additionalProperties": true,
+      "description": "Software component (root application, dependency, runtime, or system package).",
+      "properties": {
+        "algorithm_selection": {
+          "description": "Mechanism by which this component selects cryptographic algorithms, when observed.",
+          "enum": [
+            "provider_selectable",
+            "call_selected",
+            "unknown"
+          ]
+        },
+        "crypto_class": {
+          "description": "Cryptographic library classification.",
+          "enum": [
+            "crypto_provider",
+            "crypto_protocol",
+            "crypto_consumer",
+            "none_known"
+          ]
+        },
+        "direct": {
+          "description": "Whether this component is a direct dependency.",
+          "type": "boolean"
+        },
+        "id": {
+          "$ref": "#/$defs/componentId",
+          "description": "Stable component identifier (`c:<b32>`)."
+        },
+        "name": {
+          "description": "Component name.",
+          "type": "string"
+        },
+        "pq_capability": {
+          "description": "Post-quantum migration readiness summary.",
+          "properties": {
+            "features": {
+              "description": "Supported PQC features (for example `ml-kem`, `tls.group.x25519mlkem768`).",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "min_version": {
+              "description": "Minimum version supporting the required PQC features when `status == Upgrade`.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Current capability status.",
+              "enum": [
+                "now",
+                "upgrade",
+                "none_known",
+                "unknown"
+              ]
+            },
+            "upgrade": {
+              "description": "Semver upgrade distance to `min_version`.",
+              "enum": [
+                "patch",
+                "minor",
+                "major"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "type": "object"
+        },
+        "purl": {
+          "$ref": "#/$defs/Purl",
+          "description": "Package URL, when known."
+        },
+        "role": {
+          "description": "Component role (`application`, `library`, `runtime`, `system`).",
+          "enum": [
+            "application",
+            "library",
+            "runtime",
+            "system"
+          ]
+        },
+        "scope": {
+          "description": "Dependency inclusion scope.",
+          "enum": [
+            "runtime",
+            "dev",
+            "test",
+            "build",
+            "optional"
+          ]
+        },
+        "summary_source": {
+          "description": "Source of dependency summaries.",
+          "enum": [
+            "kb",
+            "local",
+            "bundle",
+            "none"
+          ]
+        },
+        "version": {
+          "description": "Component version string.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role"
+      ],
+      "type": "object"
+    },
+    "componentId": {
+      "pattern": "^c:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "configurationAnchorKind": {
+      "description": "Anchoring mechanism for an incomplete configuration record.",
+      "enum": [
+        "call",
+        "composite_literal"
+      ]
+    },
+    "configurationDisposition": {
+      "description": "Disposition explaining why a cryptographic setup sequence has no evidenced terminal operation in scope.",
+      "enum": [
+        "returned_context",
+        "escaped_context",
+        "known_invalid_attempt",
+        "unresolved_consumer",
+        "superseded_by_reinit",
+        "unused"
+      ]
+    },
+    "configurationRecord": {
+      "description": "Incomplete cryptographic configuration record attached to its anchor site (`site.configurations[]`).",
+      "else": {
+        "properties": {
+          "member_sites": {
+            "minItems": 1
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "anchor_kind": {
+            "const": "composite_literal"
+          }
+        },
+        "required": [
+          "anchor_kind"
+        ]
+      },
+      "properties": {
+        "algorithm": {
+          "$ref": "#/$defs/Value3",
+          "description": "Canonical algorithm (`Value<Calg>`), when resolved, defaulted, or unresolved with candidates."
+        },
+        "anchor_kind": {
+          "$ref": "#/$defs/configurationAnchorKind",
+          "default": "call",
+          "description": "Anchoring mechanism for this incomplete configuration (defaults to [`ConfigurationAnchorKind::Call`])."
+        },
+        "classical_bits": {
+          "description": "Classical security strength in bits, when resolved.",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "condition": {
+          "description": "Optional path or branch condition qualifying this configuration.",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence",
+          "description": "Calibrated confidence score for this configuration record."
+        },
+        "disposition": {
+          "$ref": "#/$defs/configurationDisposition",
+          "description": "Reason the setup sequence did not complete a terminal operation in scope."
+        },
+        "evidence": {
+          "description": "Supporting evidence IDs (`e:<b32>`).",
+          "items": {
+            "$ref": "#/$defs/evidenceId"
+          },
+          "type": "array"
+        },
+        "family": {
+          "description": "Configured algorithm family (for example `\"AES\"`, `\"RSA\"`), when known.",
+          "type": "string"
+        },
+        "flows": {
+          "description": "Associated data-flow paths (for example IV or key provenance).",
+          "items": {
+            "$ref": "#/$defs/flowId"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/ConfigId",
+          "description": "Deterministic configuration record identifier (`cfg:<26 lowercase base32>`)."
+        },
+        "key": {
+          "$ref": "#/$defs/KeyBinding",
+          "description": "Key binding if a key was supplied during setup."
+        },
+        "member_sites": {
+          "description": "Ordered, deduplicated contributing setup and descriptor call site IDs (`s:<b32>`), including the anchor site.",
+          "items": {
+            "$ref": "#/$defs/siteId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "observations": {
+          "description": "Neutral classical-hygiene observations on the setup (for example `static_iv`, `mode_defaulted`).",
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "$ref": "#/$defs/operation",
+          "description": "Configured operation direction or kind when established by setup (for example `encrypt` from `Cipher.ENCRYPT_MODE`)."
+        },
+        "params": {
+          "additionalProperties": false,
+          "description": "Extracted cryptographic parameters keyed by canonical parameter role.",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "$ref": "#/$defs/Value2"
+            }
+          },
+          "type": "object"
+        },
+        "primitive": {
+          "description": "Configured cryptographic primitive class (for example `\"block-cipher\"`, `\"ae\"`, `\"pke\"`), when known.",
+          "type": "string"
+        },
+        "quantum": {
+          "$ref": "#/$defs/quantum",
+          "description": "Quantum security status of the configured algorithm, when evaluated."
+        },
+        "reachability": {
+          "$ref": "#/$defs/reachability",
+          "description": "Static reachability of the configuration anchor site."
+        },
+        "tier": {
+          "$ref": "#/$defs/tier",
+          "description": "Highest type-resolution tier contributing to this configuration."
+        }
+      },
+      "required": [
+        "id",
+        "disposition",
+        "member_sites"
+      ],
+      "then": {},
+      "type": "object"
+    },
+    "date": {
+      "format": "date",
+      "type": "string"
+    },
+    "defaultSource": {
+      "description": "Source of a defaulted parameter value.",
+      "enum": [
+        "library_default",
+        "provider_default",
+        "system_config"
+      ]
+    },
+    "diagnostic": {
+      "additionalProperties": true,
+      "description": "Non-fatal scan diagnostic recorded during discovery, parsing, or analysis.",
+      "properties": {
+        "code": {
+          "description": "Machine-readable diagnostic code.",
+          "type": "string"
+        },
+        "file": {
+          "$ref": "#/$defs/RepoPath",
+          "description": "Optional workspace-relative file path."
+        },
+        "level": {
+          "description": "Diagnostic severity level.",
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "message": {
+          "description": "Human-readable description.",
+          "type": "string"
+        },
+        "range": {
+          "$ref": "#/$defs/Range",
+          "description": "Optional 1-based source range associated with the diagnostic."
+        },
+        "site": {
+          "$ref": "#/$defs/siteId",
+          "description": "Optional source site ID."
+        }
+      },
+      "required": [
+        "level",
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "digest": {
+      "pattern": "^(sha256|blake3):[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "docRef": {
+      "additionalProperties": true,
+      "description": "Reference to another QLG document (`#/$defs/docRef`).",
+      "properties": {
+        "digest": {
+          "$ref": "#/$defs/digest",
+          "description": "Canonical content digest of the referenced document."
+        },
+        "id": {
+          "description": "Target document URN or identifier.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Optional VCS revision identifier.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "evidence": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "detail": {
+                "properties": {
+                  "schema": {
+                    "const": "caller-witness-v1"
+                  }
+                },
+                "required": [
+                  "schema"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "detail"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "$ref": "#/$defs/callerWitnessDetail"
+              },
+              "kind": {
+                "const": "summary"
+              },
+              "site": {
+                "$ref": "#/$defs/siteId"
+              }
+            },
+            "required": [
+              "site",
+              "detail"
+            ]
+          }
+        }
+      ],
+      "description": "Concrete evidence item supporting one or more facts.",
+      "properties": {
+        "detail": {
+          "additionalProperties": {
+            "$ref": "#/$defs/DetailValue"
+          },
+          "description": "Structured evidence details.",
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/evidenceId",
+          "description": "Content-addressed evidence ID (`e:<b32>`)."
+        },
+        "kind": {
+          "description": "Evidence category.",
+          "enum": [
+            "api_match",
+            "alias_match",
+            "constant_match",
+            "config_entry",
+            "artifact_parse",
+            "scip_symbol",
+            "link",
+            "summary",
+            "typestate",
+            "binary_symbol",
+            "version_string",
+            "build_info",
+            "package_db"
+          ]
+        },
+        "model": {
+          "$ref": "#/$defs/ModelRef",
+          "description": "Matching KB API model reference."
+        },
+        "site": {
+          "$ref": "#/$defs/siteId",
+          "description": "Associated source or artifact site."
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "evidenceId": {
+      "pattern": "^e:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "flow": {
+      "additionalProperties": true,
+      "description": "Ordered data-flow path explaining a value, key origin, or sink reachability.",
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/confidence",
+          "description": "Calibrated confidence score."
+        },
+        "id": {
+          "$ref": "#/$defs/flowId",
+          "description": "Content-addressed flow ID (`f:<b32>`)."
+        },
+        "role": {
+          "description": "Semantic role of the path.",
+          "enum": [
+            "key_origin",
+            "param_origin",
+            "data_in",
+            "data_out",
+            "link",
+            "wrap_chain"
+          ]
+        },
+        "steps": {
+          "description": "Ordered steps from origin to sink/target.",
+          "items": {
+            "description": "Single step in a flow path.",
+            "properties": {
+              "detail": {
+                "description": "Optional human-readable description.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "Step kind.",
+                "enum": [
+                  "literal",
+                  "assign",
+                  "call",
+                  "return",
+                  "param",
+                  "field",
+                  "config",
+                  "env",
+                  "file",
+                  "link",
+                  "kdf",
+                  "expansion",
+                  "sink"
+                ]
+              },
+              "site": {
+                "$ref": "#/$defs/siteId",
+                "description": "Site where this step takes place."
+              }
+            },
+            "required": [
+              "site",
+              "kind"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "confidence",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "flowId": {
+      "pattern": "^f:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "kbProvenance": {
+      "additionalProperties": false,
+      "description": "Effective KB inputs in application order (`tool.kb.provenance`).",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/digest",
+          "description": "Base KB bundle digest."
+        },
+        "layers": {
+          "default": [],
+          "description": "Applied supplement layers in order.",
+          "items": {
+            "additionalProperties": false,
+            "description": "Supplement layer provenance entry inside [`KbProvenance`].",
+            "properties": {
+              "digest": {
+                "$ref": "#/$defs/digest",
+                "description": "Content digest of the supplement bundle."
+              },
+              "namespace": {
+                "description": "Publisher namespace for the supplement layer.",
+                "pattern": "^[a-z][a-z0-9.-]{0,127}$",
+                "type": "string"
+              },
+              "replaces": {
+                "default": [],
+                "description": "Documents replaced by this supplement layer.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "Entry replaced by a KB supplement layer inside [`KbLayerProvenance`].",
+                  "properties": {
+                    "id": {
+                      "description": "Replaced document identifier.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "kind": {
+                      "description": "Replaced document kind.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "predecessor": {
+                      "$ref": "#/$defs/digest",
+                      "description": "Digest of the predecessor document replaced by the layer."
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "predecessor"
+                  ],
+                  "type": "object"
+                },
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "namespace",
+              "digest"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "local": {
+          "default": [],
+          "description": "Applied local overlay inputs in order.",
+          "items": {
+            "additionalProperties": false,
+            "description": "Local overlay input recorded inside [`KbProvenance`].",
+            "properties": {
+              "digest": {
+                "$ref": "#/$defs/digest",
+                "description": "Content digest of the local overlay input."
+              },
+              "kind": {
+                "description": "Kind of local overlay input.",
+                "enum": [
+                  "api_model",
+                  "recipe"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "digest"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "version": {
+          "const": 1,
+          "description": "Schema version (must equal `1`)."
+        }
+      },
+      "required": [
+        "version",
+        "base"
+      ],
+      "type": "object"
+    },
+    "keyId": {
+      "pattern": "^key:(spki-sha256:[0-9a-f]{64}|local:[a-z2-7]{26})$",
+      "type": "string"
+    },
+    "keyOrigin": {
+      "description": "Origin of the cryptographic key bound to a usage.",
+      "enum": [
+        "generated",
+        "literal",
+        "artifact",
+        "config",
+        "env",
+        "derived",
+        "kms",
+        "hsm",
+        "negotiated",
+        "external"
+      ]
+    },
+    "libId": {
+      "pattern": "^lib:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "metrics": {
+      "additionalProperties": true,
+      "description": "Derived repository-level metrics container (`metrics`).",
+      "properties": {
+        "agility": {
+          "additionalProperties": true,
+          "description": "Agility score breakdown (`agility@1`).",
+          "else": {
+            "required": [
+              "range"
+            ]
+          },
+          "if": {
+            "properties": {
+              "score": {
+                "type": "null"
+              }
+            }
+          },
+          "properties": {
+            "method": {
+              "description": "Method identifier (`agility@<N>`).",
+              "pattern": "^agility@[0-9]+$",
+              "type": "string"
+            },
+            "range": {
+              "additionalProperties": false,
+              "description": "Score uncertainty range (required when `score` is non-null).",
+              "properties": {
+                "max": {
+                  "description": "Upper bound `[0, 100]`.",
+                  "maximum": 100.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "min": {
+                  "description": "Lower bound `[0, 100]`.",
+                  "maximum": 100.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "min",
+                "max"
+              ],
+              "type": "object"
+            },
+            "reason": {
+              "description": "Required explanation when `score` is `null`.",
+              "enum": [
+                "no_in_scope_usages"
+              ]
+            },
+            "scope": {
+              "additionalProperties": true,
+              "description": "Usage scope filters applied.",
+              "properties": {
+                "excluded_purposes": {
+                  "description": "Purposes excluded from agility debt.",
+                  "items": {
+                    "$ref": "#/$defs/purposeEnum"
+                  },
+                  "type": "array"
+                },
+                "origins": {
+                  "description": "Included origin categories.",
+                  "items": {
+                    "$ref": "#/$defs/origin"
+                  },
+                  "type": "array"
+                },
+                "reachability": {
+                  "description": "Included reachability categories.",
+                  "items": {
+                    "$ref": "#/$defs/reachability"
+                  },
+                  "type": "array"
+                },
+                "usages": {
+                  "description": "Count of in-scope usages.",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "origins",
+                "reachability",
+                "excluded_purposes",
+                "usages"
+              ],
+              "type": "object"
+            },
+            "score": {
+              "description": "Repository agility score `0..=100` rounded to 1 decimal place, or `null` when out of scope.",
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "sub_scores": {
+              "additionalProperties": false,
+              "description": "Component sub-scores.",
+              "properties": {
+                "binding": {
+                  "$ref": "#/$defs/subScore",
+                  "description": "Parameter/algorithm binding score."
+                },
+                "centralization": {
+                  "$ref": "#/$defs/subScore",
+                  "description": "Centralization of crypto sites score."
+                },
+                "fixability": {
+                  "$ref": "#/$defs/subScore",
+                  "description": "Safe remediation fixability score."
+                },
+                "library_readiness": {
+                  "$ref": "#/$defs/subScore",
+                  "description": "Dependency library PQC readiness score."
+                }
+              },
+              "required": [
+                "binding",
+                "centralization",
+                "library_readiness",
+                "fixability"
+              ],
+              "type": "object"
+            },
+            "top_contributors": {
+              "description": "Ranked top debt contributors.",
+              "items": {
+                "additionalProperties": true,
+                "description": "Top contributor to agility debt (`#/$defs/metrics/properties/agility/properties/top_contributors`).",
+                "properties": {
+                  "binding": {
+                    "description": "Dominant algorithm binding at `migration_point`.",
+                    "enum": [
+                      "literal",
+                      "constant",
+                      "config",
+                      "negotiated",
+                      "provider_default",
+                      "library_default",
+                      "unknown"
+                    ]
+                  },
+                  "debt": {
+                    "description": "Weighted agility debt contributed by `migration_point`.",
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "migration_point": {
+                    "$ref": "#/$defs/siteId",
+                    "description": "Migration point site ID."
+                  },
+                  "usages": {
+                    "description": "Usage count anchored at `migration_point` (`>= 1`).",
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "migration_point",
+                  "binding",
+                  "usages",
+                  "debt"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "weights": {
+              "description": "Effective sub-score weights.",
+              "properties": {
+                "binding": {
+                  "description": "Binding weight.",
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "centralization": {
+                  "description": "Centralization weight.",
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "fixability": {
+                  "description": "Fixability weight.",
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "library_readiness": {
+                  "description": "Library PQC readiness weight.",
+                  "minimum": 0.0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "binding",
+                "centralization",
+                "library_readiness",
+                "fixability"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "method",
+            "score",
+            "weights",
+            "scope",
+            "sub_scores"
+          ],
+          "then": {
+            "not": {
+              "required": [
+                "range"
+              ]
+            },
+            "required": [
+              "reason"
+            ]
+          },
+          "type": "object"
+        },
+        "agility_context": {
+          "$ref": "#/$defs/agilityContext",
+          "description": "Cryptographic agility context counts (`agility-context@1`)."
+        },
+        "remediation_decisions": {
+          "$ref": "#/$defs/RemediationDecisionMetrics",
+          "description": "Coverage summary for per-finding remediation decisions."
+        },
+        "usage_guidance": {
+          "$ref": "#/$defs/UsageGuidanceMetrics",
+          "description": "Coverage summary for policy-free usage guidance."
+        }
+      },
+      "type": "object"
+    },
+    "metricsDelta": {
+      "description": "Repository-level metric deltas in a QLG `diff` document (`#/$defs/metricsDelta`).",
+      "properties": {
+        "agility": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgilityDelta"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Agility score delta (`metrics_delta.agility`)."
+        },
+        "agility_context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgilityContextDelta"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Agility context count deltas (`metrics_delta.agility_context`)."
+        }
+      },
+      "type": "object"
+    },
+    "operation": {
+      "description": "Cryptographic operation performed at a usage site.",
+      "enum": [
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify",
+        "encapsulate",
+        "decapsulate",
+        "key_agreement",
+        "key_transport",
+        "key_wrap",
+        "key_unwrap",
+        "key_generation",
+        "key_derivation",
+        "password_hash",
+        "hash",
+        "mac",
+        "mac_verify",
+        "random",
+        "protocol_config",
+        "certificate_validation",
+        "key_load",
+        "unknown"
+      ]
+    },
+    "origin": {
+      "description": "Provenance origin of a site or usage.",
+      "enum": [
+        "first_party",
+        "dependency",
+        "generated",
+        "vendored",
+        "test",
+        "artifact",
+        "config"
+      ]
+    },
+    "patch": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "author": {
+                "properties": {
+                  "type": {
+                    "const": "llm"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "safety": {
+                "const": "interop_change"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "safety": {
+                "const": "data_migration"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "series"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "series"
+            ]
+          },
+          "then": {
+            "properties": {
+              "safety": {
+                "const": "data_migration"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verification": {
+                "properties": {
+                  "status": {
+                    "const": "passed"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "verification": {
+                "properties": {
+                  "behavior_tests": {
+                    "items": {
+                      "properties": {
+                        "outcome": {
+                          "const": "passed"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "rescan": {
+                    "properties": {
+                      "new_findings": {
+                        "maxItems": 0,
+                        "type": "array"
+                      },
+                      "worsened": {
+                        "maxItems": 0,
+                        "type": "array"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "rescan"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "verification": {
+                    "properties": {
+                      "status": {
+                        "const": "passed"
+                      }
+                    },
+                    "type": "object"
+                  }
+                }
+              },
+              {
+                "not": {
+                  "properties": {
+                    "series": {
+                      "properties": {
+                        "kind": {
+                          "const": "dual_read"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "series"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "verification": {
+                "properties": {
+                  "rescan": {
+                    "properties": {
+                      "fixed_usages": {
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        }
+      ],
+      "description": "Verified or drafted remediation patch (`#/$defs/patch`).",
+      "properties": {
+        "author": {
+          "description": "Author provenance (`Tool` or `Llm`).",
+          "oneOf": [
+            {
+              "description": "Authored by a deterministic codemod tool.",
+              "properties": {
+                "codemod": {
+                  "description": "Codemod recipe name and version.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Tool identifier (for example `qlens`).",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "tool",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "name",
+                "codemod"
+              ],
+              "type": "object"
+            },
+            {
+              "description": "Authored by an LLM assistant (must carry `safety: interop_change`).",
+              "properties": {
+                "model": {
+                  "description": "Model identifier.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Assistant/provider identifier.",
+                  "type": "string"
+                },
+                "prompt_digest": {
+                  "$ref": "#/$defs/digest",
+                  "description": "Digest of the sanitized prompt sent to the model."
+                },
+                "type": {
+                  "const": "llm",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "name",
+                "model",
+                "prompt_digest"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "base": {
+          "description": "Pinned base revision and file digests.",
+          "properties": {
+            "files": {
+              "description": "Non-empty list of touched file digests.",
+              "items": {
+                "$ref": "#/$defs/FileDigest"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "revision": {
+              "description": "Optional VCS revision at generation time.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "files"
+          ],
+          "type": "object"
+        },
+        "conflicts_with": {
+          "description": "Conflicting patch IDs whose edits overlap.",
+          "items": {
+            "$ref": "#/$defs/patchId"
+          },
+          "type": "array"
+        },
+        "diff": {
+          "description": "Unified diff string (`^--- `).",
+          "pattern": "^--- ",
+          "type": "string"
+        },
+        "edits": {
+          "description": "Sorted structured replacement edits (`minItems: 1`).",
+          "items": {
+            "$ref": "#/$defs/TextEdit"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/patchId",
+          "description": "Content-addressed patch ID (`p:<b32>`)."
+        },
+        "prerequisites": {
+          "description": "Component upgrades required before applying the patch.",
+          "items": {
+            "$ref": "#/$defs/Prerequisite"
+          },
+          "type": "array"
+        },
+        "remediation": {
+          "$ref": "#/$defs/remediationId",
+          "description": "Remediation ID this patch realizes."
+        },
+        "safety": {
+          "description": "Patch safety class.",
+          "enum": [
+            "drop_in",
+            "interop_change",
+            "data_migration"
+          ]
+        },
+        "series": {
+          "$ref": "#/$defs/PatchSeries",
+          "description": "Staged data-migration series metadata (required iff `safety == PatchSafety::DataMigration`)."
+        },
+        "targets": {
+          "description": "Target usage IDs (`minItems: 1`).",
+          "items": {
+            "$ref": "#/$defs/usageId"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "verification": {
+          "description": "Re-scan and test verification record.",
+          "properties": {
+            "behavior_tests": {
+              "description": "Behavior test results executed with `--verify` in an isolated worktree.",
+              "items": {
+                "description": "Single behavior test result recorded inside [`PatchVerification`].",
+                "properties": {
+                  "duration_ms": {
+                    "description": "Elapsed runtime in milliseconds (excluded from [`crate::canonical_digest`]).",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "$ref": "#/$defs/behaviorTestKind",
+                    "description": "Closed behavior test category (`round_trip`, `negative`, `negotiation_fallback`, `legacy_read`)."
+                  },
+                  "name": {
+                    "description": "Behavior test name or template identifier.",
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "outcome": {
+                    "$ref": "#/$defs/behaviorTestOutcome",
+                    "description": "Outcome (`passed`, `failed`, `timed_out`, `skipped`, `not_run`)."
+                  }
+                },
+                "required": [
+                  "name",
+                  "kind",
+                  "outcome"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "commands": {
+              "description": "Test or build commands executed with `--verify`.",
+              "items": {
+                "$ref": "#/$defs/CommandResult"
+              },
+              "type": "array"
+            },
+            "rescan": {
+              "$ref": "#/$defs/RescanSummary",
+              "description": "Post-patch QLG re-scan comparison (required when `status == Passed`)."
+            },
+            "status": {
+              "description": "Overall verification status.",
+              "enum": [
+                "passed",
+                "failed",
+                "not_run"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "remediation",
+        "safety",
+        "author",
+        "targets",
+        "base",
+        "edits",
+        "diff",
+        "verification"
+      ],
+      "type": "object"
+    },
+    "patchId": {
+      "pattern": "^p:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "policyRef": {
+      "additionalProperties": true,
+      "description": "Policy pack identity and content digest (`#/$defs/policyRef`).",
+      "properties": {
+        "digest": {
+          "$ref": "#/$defs/digest",
+          "description": "Content digest of the policy pack definition."
+        },
+        "id": {
+          "description": "Policy pack identifier (for example `nist-ir-8547`).",
+          "type": "string"
+        },
+        "version": {
+          "description": "Policy pack version string.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "position": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "line": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "line",
+        "column"
+      ],
+      "type": "object"
+    },
+    "pqAssumption": {
+      "description": "Validated post-quantum hardness assumption identifier (`<class>.<structure>.<problem>`).",
+      "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$",
+      "type": "string"
+    },
+    "prerequisiteUpgrade": {
+      "description": "Dependency upgrade distance required by a remediation or patch prerequisite.",
+      "enum": [
+        "none",
+        "patch",
+        "minor",
+        "major"
+      ]
+    },
+    "priority": {
+      "additionalProperties": true,
+      "description": "Cross-policy finding priority (`#/$defs/priority`).",
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "unknowns"
+              ]
+            },
+            {
+              "required": [
+                "alternative"
+              ]
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "uncertain": {
+            "const": true
+          }
+        }
+      },
+      "properties": {
+        "alternative": {
+          "$ref": "#/$defs/PriorityAlternative",
+          "description": "Alternative level/rule if unknowns resolve benignly (required when `uncertain == true`)."
+        },
+        "id": {
+          "$ref": "#/$defs/priorityId",
+          "description": "Content-addressed priority ID (`pri:<b32>`)."
+        },
+        "inputs": {
+          "additionalProperties": true,
+          "description": "Reproducible input snapshot evaluated by `rule`.",
+          "properties": {
+            "blast_radius": {
+              "description": "Agility blast radius at migration point.",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "confidence": {
+              "$ref": "#/$defs/confidence",
+              "description": "Usage calibrated confidence."
+            },
+            "data_lifetime_years": {
+              "$ref": "#/$defs/Value4",
+              "description": "Required data confidentiality lifetime in years, if configured or unresolved."
+            },
+            "earliest_deadline": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "exposure": {
+              "description": "Usage quantum threat exposure.",
+              "enum": [
+                "hndl",
+                "forgery_future",
+                "not_exposed",
+                "unknown"
+              ]
+            },
+            "internet_facing": {
+              "$ref": "#/$defs/Value4",
+              "description": "Whether the usage is exposed to an untrusted network boundary."
+            },
+            "observations": {
+              "description": "Hygiene observation IDs present on the usage.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "origin": {
+              "description": "Usage site origin.",
+              "enum": [
+                "first_party",
+                "dependency",
+                "generated",
+                "vendored",
+                "test",
+                "artifact",
+                "config"
+              ]
+            },
+            "policies": {
+              "description": "Policy `id@version` strings contributing to `worst_verdict`.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "purpose": {
+              "$ref": "#/$defs/purposeEnum",
+              "description": "Usage inferred purpose."
+            },
+            "reachability": {
+              "description": "Usage static reachability.",
+              "enum": [
+                "reachable",
+                "conditional",
+                "unreachable",
+                "unknown"
+              ]
+            },
+            "worst_verdict": {
+              "$ref": "#/$defs/verdict",
+              "description": "Worst policy verdict across evaluated packs."
+            }
+          },
+          "required": [
+            "worst_verdict",
+            "policies",
+            "exposure",
+            "reachability",
+            "purpose",
+            "origin",
+            "confidence"
+          ],
+          "type": "object"
+        },
+        "level": {
+          "$ref": "#/$defs/priorityLevel",
+          "description": "Computed urgency tier."
+        },
+        "method": {
+          "description": "Scoring method version (`priority@<N>`).",
+          "pattern": "^priority@[0-9]+$",
+          "type": "string"
+        },
+        "pack": {
+          "$ref": "#/$defs/PriorityPackRef",
+          "description": "Priority pack metadata."
+        },
+        "rank": {
+          "description": "1-based rank across all prioritized usages.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "rule": {
+          "description": "Identifier of the first matching priority rule.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "subject": {
+          "$ref": "#/$defs/usageId",
+          "description": "Target usage ID (`u:<b32>`)."
+        },
+        "uncertain": {
+          "description": "Whether the match depended on unresolved risk inputs.",
+          "type": "boolean"
+        },
+        "unknowns": {
+          "description": "Names of unresolved inputs (required when `uncertain == true`).",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "method",
+        "pack",
+        "level",
+        "rank",
+        "rule",
+        "uncertain",
+        "inputs"
+      ],
+      "then": {
+        "required": [
+          "unknowns",
+          "alternative"
+        ]
+      },
+      "type": "object"
+    },
+    "priorityId": {
+      "pattern": "^pri:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "priorityLevel": {
+      "description": "Cross-policy urgency tier (`#/$defs/priorityLevel`).",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ]
+    },
+    "protoId": {
+      "pattern": "^proto:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "purposeEnum": {
+      "description": "Purpose classification assigned to a usage.",
+      "enum": [
+        "confidentiality_at_rest",
+        "confidentiality_in_transit",
+        "integrity",
+        "authentication",
+        "key_establishment",
+        "password_storage",
+        "key_derivation",
+        "code_signing",
+        "randomness",
+        "non_security",
+        "unknown"
+      ]
+    },
+    "quantum": {
+      "additionalProperties": false,
+      "description": "Quantum security status, post-Grover effective strength in bits, and post-quantum assumption legs.",
+      "properties": {
+        "effective_bits": {
+          "description": "Effective post-quantum bit strength (`0` for Shor-broken, halved for Grover-reduced, etc.).",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pq_assumptions": {
+          "description": "Post-quantum hardness assumption legs.",
+          "items": {
+            "items": {
+              "$ref": "#/$defs/pqAssumption"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "Vulnerability class.",
+          "enum": [
+            "shor_broken",
+            "grover_reduced",
+            "pq_safe",
+            "hybrid_pq",
+            "not_applicable",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "range01": {
+      "additionalProperties": false,
+      "description": "Uncertainty interval `[min, max]` on `[0.0, 1.0]` for [`SubScore`], emitted at 3 decimals.",
+      "properties": {
+        "max": {
+          "description": "Upper bound `[0, 1]`.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "min": {
+          "description": "Lower bound `[0, 1]`.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "type": "object"
+    },
+    "reachability": {
+      "description": "Static reachability from application entry points.",
+      "enum": [
+        "reachable",
+        "conditional",
+        "unreachable",
+        "unknown"
+      ]
+    },
+    "remediation": {
+      "additionalProperties": true,
+      "description": "Bound remediation plan anchored at a migration point (`#/$defs/remediation`).",
+      "if": {
+        "not": {
+          "required": [
+            "series"
+          ]
+        },
+        "properties": {
+          "safety": {
+            "const": "data_migration"
+          }
+        }
+      },
+      "properties": {
+        "affected_sinks": {
+          "description": "Downstream persistence sinks requiring data migration.",
+          "items": {
+            "$ref": "#/$defs/siteId"
+          },
+          "type": "array"
+        },
+        "affected_usages": {
+          "description": "Number of usages resolved by this remediation (`>= 1`).",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "id": {
+          "$ref": "#/$defs/remediationId",
+          "description": "Content-addressed remediation ID (`r:<b32>`)."
+        },
+        "migration_point": {
+          "$ref": "#/$defs/siteId",
+          "description": "Primary source or config site where the migration happens."
+        },
+        "origin": {
+          "$ref": "#/$defs/remediationOrigin",
+          "description": "Provenance distinguishing policy-authorized plans from manual usage guidance."
+        },
+        "patches": {
+          "description": "Associated verified patch IDs (must be empty when `safety == DataMigration` without `series`).",
+          "items": {
+            "$ref": "#/$defs/patchId"
+          },
+          "type": "array"
+        },
+        "prerequisites": {
+          "description": "Component upgrades required beforehand.",
+          "items": {
+            "description": "Component version prerequisite for executing a remediation or applying a patch.",
+            "properties": {
+              "component": {
+                "description": "Component purl or name (`pkg:generic/jdk@21.0.5`).",
+                "type": "string"
+              },
+              "required": {
+                "description": "Required version constraint (for example `>=24`).",
+                "type": "string"
+              },
+              "upgrade": {
+                "description": "Distance between current version and `required`.",
+                "enum": [
+                  "none",
+                  "patch",
+                  "minor",
+                  "major"
+                ]
+              }
+            },
+            "required": [
+              "component",
+              "required"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "recipe": {
+          "description": "KB recipe identifier (for example `pke-to-mlkem`).",
+          "type": "string"
+        },
+        "safety": {
+          "description": "Safety classification.",
+          "enum": [
+            "drop_in",
+            "interop_change",
+            "data_migration"
+          ]
+        },
+        "series": {
+          "description": "Staged patch series state.",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/seriesId",
+              "description": "Content-addressed series ID (`ps:<b32>`)."
+            },
+            "stages": {
+              "description": "Ordered stage records.",
+              "items": {
+                "$ref": "#/$defs/RemediationSeriesStage"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "stages"
+          ],
+          "type": "object"
+        },
+        "snippet_hint": {
+          "$ref": "#/$defs/SnippetHint",
+          "description": "Example replacement snippet hint."
+        },
+        "steps": {
+          "description": "Human-readable migration steps.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "strategy": {
+          "description": "Chosen migration strategy identifier.",
+          "type": "string"
+        },
+        "usages": {
+          "description": "Usage IDs addressed (`minItems: 1`).",
+          "items": {
+            "$ref": "#/$defs/usageId"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "recipe",
+        "strategy",
+        "safety",
+        "affected_usages",
+        "usages"
+      ],
+      "then": {
+        "properties": {
+          "patches": {
+            "maxItems": 0,
+            "type": "array"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "remediationDecision": {
+      "description": "Versioned per-finding plan. Its identity is the enclosing assessment and effective target.",
+      "if": {
+        "properties": {
+          "patches": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "patches"
+        ]
+      },
+      "properties": {
+        "diagnostic": {
+          "description": "Check or conflict diagnostic when an edit cannot be offered.",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "Source or artifact evidence underlying the triggering fact.",
+          "items": {
+            "$ref": "#/$defs/evidenceId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "migration_point": {
+          "$ref": "#/$defs/siteId",
+          "description": "Unique proposed change site, when established."
+        },
+        "missing_inputs": {
+          "description": "Inputs still needed to select or verify the migration.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "next_action": {
+          "description": "Action the operator can take given the current evidence.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "outcome": {
+          "description": "Plan disposition independent of verification.",
+          "enum": [
+            "edit_candidate",
+            "needs_input",
+            "migration_plan",
+            "incompatible_target",
+            "unsupported"
+          ]
+        },
+        "patches": {
+          "description": "Non-conflicting patches that passed the required checks.",
+          "items": {
+            "$ref": "#/$defs/patchId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "reason": {
+          "description": "Machine-readable reason for this disposition.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_sites": {
+          "description": "Recorded source sites supporting this finding.",
+          "items": {
+            "$ref": "#/$defs/siteId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "target_profile": {
+          "$ref": "#/$defs/digest",
+          "description": "Effective target profile digest. Absence denotes the default planner."
+        },
+        "verification": {
+          "description": "Status of the checks required to offer an edit.",
+          "enum": [
+            "passed",
+            "failed",
+            "not_run"
+          ]
+        },
+        "version": {
+          "const": 1,
+          "description": "Decision contract version (`1`)."
+        }
+      },
+      "required": [
+        "version",
+        "outcome",
+        "reason",
+        "next_action",
+        "verification"
+      ],
+      "then": {
+        "properties": {
+          "verification": {
+            "const": "passed"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "remediationId": {
+      "pattern": "^r:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "remediationOrigin": {
+      "description": "Origin of a [`Remediation`] recommendation.",
+      "enum": [
+        "policy_assessment",
+        "usage_guidance"
+      ]
+    },
+    "scope": {
+      "additionalProperties": true,
+      "description": "Configured analysis scope and active tiers (`scope`).",
+      "properties": {
+        "analyzers": {
+          "description": "Enabled analyzers contributing facts.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "api_call_inventory": {
+          "$ref": "#/$defs/apiCallInventory",
+          "description": "Producer coverage metadata for API-call inventory collection."
+        },
+        "budget_hits": {
+          "description": "Total analysis budget hits encountered.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "exclude": {
+          "description": "Configured exclusion path globs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "include": {
+          "description": "Configured inclusion path globs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "languages": {
+          "description": "Source/artifact languages detected and analyzed.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tiers_used": {
+          "description": "Resolution tiers executed during the scan.",
+          "items": {
+            "$ref": "#/$defs/tier"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "languages",
+        "tiers_used"
+      ],
+      "type": "object"
+    },
+    "seriesEvidence": {
+      "description": "Closed deployment evidence identifiers for staged data-migration gates.",
+      "enum": [
+        "deployed_reader",
+        "deployed_writer",
+        "no_legacy_writes_since",
+        "backfill_complete",
+        "retention_elapsed"
+      ]
+    },
+    "seriesId": {
+      "pattern": "^ps:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "seriesStageStatus": {
+      "description": "Current lifecycle state of a stage inside `Remediation.series`.",
+      "enum": [
+        "planned",
+        "blocked",
+        "generated",
+        "present"
+      ]
+    },
+    "site": {
+      "additionalProperties": true,
+      "description": "Source, config, or artifact location.",
+      "properties": {
+        "api_call": {
+          "$ref": "#/$defs/apiCall",
+          "description": "Optional structured API call record when this site represents a syntactic cryptographic API invocation."
+        },
+        "bytes": {
+          "$ref": "#/$defs/ByteSpan",
+          "description": "Optional 0-based, end-exclusive byte offset range into the innermost addressed file."
+        },
+        "component": {
+          "$ref": "#/$defs/componentId",
+          "description": "Owning component (`c:<b32>`)."
+        },
+        "configurations": {
+          "description": "Configuration-only records anchored at this site when setup has no evidenced terminal operation in scope.",
+          "items": {
+            "$ref": "#/$defs/configurationRecord"
+          },
+          "type": "array"
+        },
+        "excerpt": {
+          "description": "Single-line snippet excerpt (`None` when `output.excerpts = false`).",
+          "type": "string"
+        },
+        "excerpt_highlight": {
+          "$ref": "#/$defs/Highlight",
+          "description": "Optional byte-offset alignment for the highlighted expression inside `excerpt`."
+        },
+        "file": {
+          "$ref": "#/$defs/RepoPath",
+          "description": "Normalized workspace-relative file path (or `image:<digest>/<path>[!/<inner>...]` / `<path>!/<inner>`)."
+        },
+        "id": {
+          "$ref": "#/$defs/siteId",
+          "description": "Stable site ID (`s:<b32>`)."
+        },
+        "origin": {
+          "description": "File/site origin category.",
+          "enum": [
+            "first_party",
+            "dependency",
+            "generated",
+            "vendored",
+            "test",
+            "artifact",
+            "config"
+          ]
+        },
+        "range": {
+          "$ref": "#/$defs/Range",
+          "description": "1-based source range."
+        },
+        "snippet_hash": {
+          "$ref": "#/$defs/digest",
+          "description": "BLAKE3 digest of the snippet."
+        },
+        "symbol": {
+          "description": "Enclosing symbol name, if applicable.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "file",
+        "range",
+        "origin"
+      ],
+      "type": "object"
+    },
+    "siteId": {
+      "pattern": "^s:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "stageKind": {
+      "description": "Ordered stage kind in a staged data-migration patch series.",
+      "enum": [
+        "dual_read",
+        "versioned_write",
+        "backfill",
+        "retire_legacy_read"
+      ]
+    },
+    "subScore": {
+      "additionalProperties": true,
+      "description": "Single agility sub-score (`#/$defs/subScore`), emitted at 3 decimal places.",
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "value"
+              ]
+            },
+            {
+              "required": [
+                "range"
+              ]
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "computed"
+          }
+        }
+      },
+      "properties": {
+        "count": {
+          "description": "Usage or component count over which the sub-score was computed (required when `status == Computed`).",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "migration_points": {
+          "description": "Distinct migration points counted for centralization.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "range": {
+          "$ref": "#/$defs/range01",
+          "description": "Uncertainty interval (required when `status == Computed`)."
+        },
+        "status": {
+          "description": "Computation status (`computed`, `not_applicable`, or `not_computed`).",
+          "enum": [
+            "computed",
+            "not_applicable",
+            "not_computed"
+          ]
+        },
+        "unknown": {
+          "description": "Count of unknown items widened into `range`.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "value": {
+          "description": "Point estimate in `[0, 1]` (required when `status == Computed`).",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "then": {
+        "required": [
+          "value",
+          "range",
+          "count"
+        ]
+      },
+      "type": "object"
+    },
+    "subject": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "image"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "image"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "composite"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "parts"
+            ]
+          }
+        }
+      ],
+      "description": "Scanned repository, directory, archive, container image, or composite subject description (`subject`).",
+      "properties": {
+        "image": {
+          "$ref": "#/$defs/ImageSubject",
+          "description": "Container image metadata (required when `kind == SubjectKind::Image`)."
+        },
+        "kind": {
+          "description": "Subject category (`repository`, `directory`, `archive`, `image`, or `composite`).",
+          "enum": [
+            "repository",
+            "directory",
+            "archive",
+            "image",
+            "composite"
+          ]
+        },
+        "name": {
+          "description": "Human-readable project, image, or archive name.",
+          "type": "string"
+        },
+        "parts": {
+          "description": "Constituent subjects (required when `kind == SubjectKind::Composite`).",
+          "items": {
+            "$ref": "#/$defs/subject"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "root_digest": {
+          "$ref": "#/$defs/digest",
+          "description": "Cryptographic digest over the scanned input tree (or manifest digest for `image`, or JCS array SHA-256 for `composite`)."
+        },
+        "vcs": {
+          "additionalProperties": true,
+          "description": "Optional VCS provenance.",
+          "properties": {
+            "branch": {
+              "description": "Active branch name, if not detached.",
+              "type": "string"
+            },
+            "dirty": {
+              "description": "Whether the working tree had uncommitted modifications during scanning.",
+              "type": "boolean"
+            },
+            "revision": {
+              "description": "Checked-out commit or revision identifier.",
+              "type": "string"
+            },
+            "type": {
+              "description": "Version-control system type (`git`, `hg`, or `svn`).",
+              "enum": [
+                "git",
+                "hg",
+                "svn"
+              ]
+            },
+            "url": {
+              "description": "Upstream repository URL, when available.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "revision"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "root_digest"
+      ],
+      "type": "object"
+    },
+    "terminalCoverageRecord": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "caller_set_status": {
+                  "const": "closed"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caller_set_status": {
+                "const": "none_observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "witnessed_callers": {
+                "const": 0
+              },
+              "witnessed_initializers": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "budget_hits": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "caller_set_status": {
+          "$ref": "#/$defs/callerSetStatus"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "^[^;\\s]([^;]*[^;\\s])?(; [^;\\s]([^;]*[^;\\s])?)*$",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "terminal_coverage"
+        },
+        "schema": {
+          "const": "caller-witness-v1"
+        },
+        "terminal_site": {
+          "$ref": "#/$defs/siteId"
+        },
+        "witnessed_callers": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "witnessed_initializers": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema",
+        "record_type",
+        "terminal_site",
+        "caller_set_status",
+        "witnessed_callers",
+        "witnessed_initializers"
+      ],
+      "type": "object"
+    },
+    "tier": {
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "tool": {
+      "additionalProperties": true,
+      "description": "Scanner and configuration provenance (`tool` member of QLG documents).",
+      "properties": {
+        "config_digest": {
+          "$ref": "#/$defs/digest",
+          "description": "Digest of the effective runtime configuration."
+        },
+        "kb": {
+          "$ref": "#/$defs/KbRef",
+          "description": "Knowledge Base version and digest used for the scan."
+        },
+        "name": {
+          "description": "Tool name (typically `\"qlens\"`).",
+          "type": "string"
+        },
+        "paths_redacted": {
+          "description": "Whether paths were redacted when saving the document.",
+          "type": "boolean"
+        },
+        "policies": {
+          "description": "Active policy packs recorded with the scan.",
+          "items": {
+            "$ref": "#/$defs/policyRef"
+          },
+          "type": "array"
+        },
+        "version": {
+          "description": "Tool semantic version string.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "kb"
+      ],
+      "type": "object"
+    },
+    "unresolvedReason": {
+      "description": "Reason a parameter or attribute could not be resolved statically.",
+      "enum": [
+        "runtime_input",
+        "external_config",
+        "multiple_values",
+        "partially_resolved",
+        "dynamic_dispatch",
+        "reflection",
+        "budget_exceeded",
+        "encrypted_container",
+        "unsupported_construct",
+        "missing_source",
+        "not_provided"
+      ]
+    },
+    "usage": {
+      "additionalProperties": true,
+      "description": "Concrete cryptographic usage fact.",
+      "properties": {
+        "agility": {
+          "description": "Cryptographic agility characteristics.",
+          "properties": {
+            "binding": {
+              "description": "Binding mechanism.",
+              "enum": [
+                "literal",
+                "constant",
+                "config",
+                "negotiated",
+                "provider_default",
+                "library_default",
+                "unknown"
+              ]
+            },
+            "blast_radius": {
+              "description": "Number of call sites sharing the same binding (`>= 1`).",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "migration_point": {
+              "$ref": "#/$defs/siteId",
+              "description": "Single site where changing the value fixes all affected usages."
+            }
+          },
+          "required": [
+            "binding",
+            "blast_radius"
+          ],
+          "type": "object"
+        },
+        "algorithm": {
+          "$ref": "#/$defs/Value3",
+          "description": "Canonical algorithm (`Value<Calg>`)."
+        },
+        "baseline": {
+          "description": "Baseline status when scanned with `--baseline`.",
+          "enum": [
+            "new",
+            "unchanged",
+            "changed"
+          ]
+        },
+        "call_sites": {
+          "description": "Ordered, deduplicated contributing API call site IDs (`s:<b32>`) assembled into this operation.",
+          "items": {
+            "$ref": "#/$defs/siteId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "classical_bits": {
+          "description": "Classical security strength in bits, when resolved.",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "condition": {
+          "description": "Path condition when present only on some control-flow branches.",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence",
+          "description": "Calibrated confidence score."
+        },
+        "contingent": {
+          "additionalProperties": false,
+          "description": "Contingent quantum exposure if the PQ hardness assumption(s) in `pq_assumptions` fall.",
+          "properties": {
+            "basis": {
+              "description": "Upstream post-quantum usage IDs whose protection this usage depends on (empty for direct post-quantum usages).",
+              "items": {
+                "$ref": "#/$defs/usageId"
+              },
+              "type": "array"
+            },
+            "classical_fallback": {
+              "description": "Whether a classical hybrid component would still protect the usage against a classical attacker.",
+              "type": "boolean"
+            },
+            "exposure": {
+              "description": "Exposure the usage would have if its post-quantum protection failed (`hndl`, `forgery_future`, or `unknown`).",
+              "enum": [
+                "hndl",
+                "forgery_future",
+                "unknown"
+              ]
+            },
+            "pq_assumptions": {
+              "description": "Post-quantum hardness assumption legs protecting the usage.",
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/pqAssumption"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "exposure",
+            "pq_assumptions",
+            "classical_fallback"
+          ],
+          "type": "object"
+        },
+        "derivation": {
+          "description": "Ordered provenance derivation chain.",
+          "items": {
+            "description": "Single step in the provenance chain explaining how a fact was produced.",
+            "properties": {
+              "kind": {
+                "description": "Kind of signal or rule.",
+                "enum": [
+                  "model",
+                  "alias",
+                  "rule",
+                  "fact",
+                  "link",
+                  "summary",
+                  "constant"
+                ]
+              },
+              "ref": {
+                "description": "Model ID, alias reference, rule ID, or entity ID.",
+                "type": "string"
+              },
+              "version": {
+                "description": "Optional model or rule version.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "ref"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "env_profile": {
+          "description": "Environment profile name when config forked across profiles.",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "Supporting evidence IDs (non-empty).",
+          "items": {
+            "$ref": "#/$defs/evidenceId"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "exposure": {
+          "description": "Quantum threat exposure classification.",
+          "enum": [
+            "hndl",
+            "forgery_future",
+            "not_exposed",
+            "unknown"
+          ]
+        },
+        "exposure_basis": {
+          "description": "Upstream usages determining exposure (for example key wrapping).",
+          "items": {
+            "$ref": "#/$defs/usageId"
+          },
+          "type": "array"
+        },
+        "flows": {
+          "description": "Associated data-flow paths.",
+          "items": {
+            "$ref": "#/$defs/flowId"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/usageId",
+          "description": "Stable content-addressed usage identifier (`u:<b32>`)."
+        },
+        "implementation": {
+          "description": "Implementation category.",
+          "enum": [
+            "library",
+            "custom",
+            "platform"
+          ]
+        },
+        "key": {
+          "description": "Key binding when this operation consumes a key.",
+          "properties": {
+            "asset": {
+              "$ref": "#/$defs/keyId",
+              "description": "Linked key asset when available."
+            },
+            "flow": {
+              "$ref": "#/$defs/flowId",
+              "description": "Data-flow path explaining the key origin."
+            },
+            "origin": {
+              "description": "How the key was obtained.",
+              "enum": [
+                "generated",
+                "literal",
+                "artifact",
+                "config",
+                "env",
+                "derived",
+                "kms",
+                "hsm",
+                "negotiated",
+                "external"
+              ]
+            }
+          },
+          "required": [
+            "origin"
+          ],
+          "type": "object"
+        },
+        "library": {
+          "$ref": "#/$defs/LibraryRef",
+          "description": "Providing component or in-house library."
+        },
+        "negotiation_floor": {
+          "description": "Policy floor status for offered options when `agility.binding == negotiated`.",
+          "enum": [
+            "floor",
+            "deprecated_offered",
+            "unknown"
+          ]
+        },
+        "observations": {
+          "description": "Neutral classical-hygiene observations.",
+          "items": {
+            "description": "Neutral classical-hygiene observation emitted on a usage.",
+            "properties": {
+              "confidence": {
+                "$ref": "#/$defs/confidence",
+                "description": "Calibrated confidence in this observation."
+              },
+              "evidence": {
+                "description": "Evidence items supporting this observation.",
+                "items": {
+                  "$ref": "#/$defs/evidenceId"
+                },
+                "type": "array"
+              },
+              "id": {
+                "$ref": "#/$defs/ObservationId",
+                "description": "Canonical observation identifier (e.g., `static_iv`, `nonce_reuse`).",
+                "pattern": "^[a-z_]+$"
+              }
+            },
+            "required": [
+              "id",
+              "confidence",
+              "evidence"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "description": "Cryptographic operation.",
+          "enum": [
+            "encrypt",
+            "decrypt",
+            "sign",
+            "verify",
+            "encapsulate",
+            "decapsulate",
+            "key_agreement",
+            "key_transport",
+            "key_wrap",
+            "key_unwrap",
+            "key_generation",
+            "key_derivation",
+            "password_hash",
+            "hash",
+            "mac",
+            "mac_verify",
+            "random",
+            "protocol_config",
+            "certificate_validation",
+            "key_load",
+            "unknown"
+          ]
+        },
+        "origin": {
+          "description": "Origin category of the usage site (mirrors the owning `Site.origin` for direct policy projection).",
+          "enum": [
+            "first_party",
+            "dependency",
+            "generated",
+            "vendored",
+            "test",
+            "artifact",
+            "config"
+          ]
+        },
+        "params": {
+          "additionalProperties": false,
+          "description": "Extracted cryptographic parameters keyed by canonical role.",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "$ref": "#/$defs/Value2"
+            }
+          },
+          "type": "object"
+        },
+        "purpose": {
+          "description": "Inferred purpose classification.",
+          "properties": {
+            "alternatives": {
+              "description": "Remaining candidate classifications.",
+              "items": {
+                "$ref": "#/$defs/ClassificationAlternative"
+              },
+              "type": "array"
+            },
+            "confidence": {
+              "$ref": "#/$defs/confidence",
+              "description": "Confidence in `value`."
+            },
+            "for": {
+              "description": "Target sub-role when `value` is `Purpose::Randomness`.",
+              "enum": [
+                "key",
+                "iv",
+                "nonce",
+                "salt",
+                "token"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/purposeEnum",
+              "description": "Highest-scoring classification."
+            }
+          },
+          "required": [
+            "value",
+            "confidence"
+          ],
+          "type": "object"
+        },
+        "quantum": {
+          "$ref": "#/$defs/quantum",
+          "description": "Quantum security status."
+        },
+        "reachability": {
+          "description": "Static reachability from application entry points.",
+          "enum": [
+            "reachable",
+            "conditional",
+            "unreachable",
+            "unknown"
+          ]
+        },
+        "site": {
+          "$ref": "#/$defs/siteId",
+          "description": "Primary source or artifact site ID."
+        },
+        "stored_format": {
+          "description": "Algorithm-identification status when persisting or reading a serialized cryptographic blob.",
+          "enum": [
+            "identified",
+            "implicit",
+            "unknown"
+          ]
+        },
+        "tier": {
+          "$ref": "#/$defs/tier",
+          "description": "Highest contributing resolution tier."
+        },
+        "transition_posture": {
+          "description": "Observed post-quantum transition posture for this usage.",
+          "enum": [
+            "new_only",
+            "hybrid",
+            "classical_fallback",
+            "old_only"
+          ]
+        },
+        "via": {
+          "description": "Wrapper or dependency call chain, outermost first.",
+          "items": {
+            "$ref": "#/$defs/siteId"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "algorithm",
+        "purpose",
+        "quantum",
+        "exposure",
+        "agility",
+        "reachability",
+        "origin",
+        "implementation",
+        "site",
+        "tier",
+        "confidence",
+        "derivation",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "usageId": {
+      "pattern": "^u:[a-z2-7]{26}$",
+      "type": "string"
+    },
+    "value": {
+      "description": "Tri-state value representing resolved, defaulted, or explicitly unresolved attributes.",
+      "oneOf": [
+        {
+          "description": "Determined statically from code, configuration, or artifacts.",
+          "properties": {
+            "flows": {
+              "description": "Data-flow paths that established this value.",
+              "items": {
+                "$ref": "#/$defs/flowId"
+              },
+              "type": "array"
+            },
+            "state": {
+              "const": "resolved",
+              "type": "string"
+            },
+            "value": {
+              "description": "Resolved value.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Omitted in code and resolved from a known default.",
+          "properties": {
+            "source": {
+              "description": "Origin of the default.",
+              "enum": [
+                "library_default",
+                "provider_default",
+                "system_config"
+              ]
+            },
+            "state": {
+              "const": "defaulted",
+              "type": "string"
+            },
+            "value": {
+              "description": "Applied default value.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Could not be resolved statically.",
+          "properties": {
+            "candidates": {
+              "description": "Narrowed candidate values, if any.",
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "reason": {
+              "description": "Reason resolution stopped.",
+              "enum": [
+                "runtime_input",
+                "external_config",
+                "multiple_values",
+                "partially_resolved",
+                "dynamic_dispatch",
+                "reflection",
+                "budget_exceeded",
+                "encrypted_container",
+                "unsupported_construct",
+                "missing_source",
+                "not_provided"
+              ]
+            },
+            "state": {
+              "const": "unresolved",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "candidates"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "verdict": {
+      "description": "Policy assessment verdict (`#/$defs/verdict`).",
+      "enum": [
+        "best_practice",
+        "acceptable",
+        "deprecated",
+        "disallowed",
+        "non_compliant",
+        "needs_review",
+        "not_applicable"
+      ]
+    },
+    "witnessDirection": {
+      "enum": [
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify",
+        "encapsulate",
+        "decapsulate",
+        "key_agreement",
+        "key_transport",
+        "key_wrap",
+        "key_unwrap",
+        "key_generation",
+        "key_derivation",
+        "password_hash",
+        "hash",
+        "mac",
+        "mac_verify",
+        "random",
+        "protocol_config",
+        "certificate_validation",
+        "key_load"
+      ]
+    },
+    "witnessKind": {
+      "enum": [
+        "caller",
+        "initializer"
+      ]
+    }
+  },
+  "$id": "https://qlens.kaoticon.com/schema/qlg/1.0.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "scan"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "scope",
+          "usages"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "assessment"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "usages"
+              ]
+            },
+            {
+              "required": [
+                "assets"
+              ]
+            },
+            {
+              "required": [
+                "sites"
+              ]
+            }
+          ]
+        },
+        "required": [
+          "facts_ref",
+          "assessments"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "diff"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "base",
+          "head",
+          "changes"
+        ]
+      }
+    }
+  ],
+  "description": "Normative schema for QLG (QLens Graph) 1.0 documents.",
+  "properties": {
+    "annotations": {
+      "items": {
+        "$ref": "#/$defs/annotation"
+      },
+      "type": "array"
+    },
+    "assessments": {
+      "items": {
+        "$ref": "#/$defs/assessment"
+      },
+      "type": "array"
+    },
+    "assets": {
+      "items": {
+        "$ref": "#/$defs/asset"
+      },
+      "type": "array"
+    },
+    "base": {
+      "$ref": "#/$defs/docRef"
+    },
+    "changes": {
+      "items": {
+        "$ref": "#/$defs/change"
+      },
+      "type": "array"
+    },
+    "comparable": {
+      "type": "boolean"
+    },
+    "components": {
+      "items": {
+        "$ref": "#/$defs/component"
+      },
+      "type": "array"
+    },
+    "created": {
+      "$ref": "#/$defs/Timestamp"
+    },
+    "diagnostics": {
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      },
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/evidence"
+      },
+      "type": "array"
+    },
+    "extensions": {
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+      },
+      "type": "object"
+    },
+    "facts_ref": {
+      "$ref": "#/$defs/docRef"
+    },
+    "flows": {
+      "items": {
+        "$ref": "#/$defs/flow"
+      },
+      "type": "array"
+    },
+    "head": {
+      "$ref": "#/$defs/docRef"
+    },
+    "id": {
+      "$ref": "#/$defs/DocUrn"
+    },
+    "incomparability_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "metrics": {
+      "$ref": "#/$defs/metrics"
+    },
+    "metrics_delta": {
+      "$ref": "#/$defs/metricsDelta"
+    },
+    "patches": {
+      "items": {
+        "$ref": "#/$defs/patch"
+      },
+      "type": "array"
+    },
+    "priorities": {
+      "items": {
+        "$ref": "#/$defs/priority"
+      },
+      "type": "array"
+    },
+    "qlg": {
+      "$ref": "#/$defs/FormatVersion"
+    },
+    "remediations": {
+      "items": {
+        "$ref": "#/$defs/remediation"
+      },
+      "type": "array"
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "sites": {
+      "items": {
+        "$ref": "#/$defs/site"
+      },
+      "type": "array"
+    },
+    "stats": {
+      "$ref": "#/$defs/Stats"
+    },
+    "subject": {
+      "$ref": "#/$defs/subject"
+    },
+    "tool": {
+      "$ref": "#/$defs/tool"
+    },
+    "type": {
+      "description": "Top-level QLG document kind (`scan`, `assessment`, or `diff`).",
+      "enum": [
+        "scan",
+        "assessment",
+        "diff"
+      ]
+    },
+    "usages": {
+      "items": {
+        "$ref": "#/$defs/usage"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "qlg",
+    "type",
+    "id",
+    "created",
+    "tool",
+    "subject"
+  ],
+  "title": "QLG (qlens Graph) 1.0",
+  "type": "object"
+}

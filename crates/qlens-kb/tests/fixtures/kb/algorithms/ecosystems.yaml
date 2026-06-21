@@ -1,0 +1,8 @@
+# Breadcrumb: crates/qlens-kb/tests/fixtures/kb/algorithms/ecosystems.yaml — Test fixture ecosystem mappings.
+ecosystems:
+  - node
+languages:
+  javascript:
+    - node
+  typescript:
+    - node

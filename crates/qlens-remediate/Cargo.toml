@@ -1,0 +1,18 @@
+[package]
+name = "qlens-remediate"
+description = "Manual guidance from applicable KB recipes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+qlens-core.workspace = true
+qlens-kb.workspace = true
+qlens-qlg.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

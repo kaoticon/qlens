@@ -1,0 +1,15 @@
+- recipe: sha1-to-sha256
+  title: Migrate a SHA-1 digest to SHA-256
+  maturity: stable
+  applies_to:
+    algorithm: sha-1
+    operation: hash
+  strategies:
+  - id: change-digest
+    when:
+      language: go
+    safety: interop_change
+    steps:
+    - Coordinate the new digest length with every consumer.
+  refs:
+  - NIST SP 800-131A Rev. 2

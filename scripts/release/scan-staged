@@ -1,0 +1,20 @@
+#!/bin/sh
+# QLens / Community / Scan each path provided by pre-commit.
+set -eu
+. "$(dirname "$0")/hook.env"
+status=0
+for source do
+    # Each scan accepts one path. Keep the report out of hook logs.
+    if qlens scan --fail-on "$FAIL_ON" -- "$source" >/dev/null; then
+        continue
+    else
+        code=$?
+    fi
+    printf 'QLens check failed for %s (exit %s)\n' "$source" "$code" >&2
+    case "$code" in
+        1) status=1 ;;  # A known violation takes precedence over unknown coverage.
+        2) if [ "$status" -eq 0 ]; then status=2; fi ;;  # Incomplete coverage or unresolved evidence.
+        *) exit "$code" ;;  # Pass runtime (3), usage (64) and other errors through unchanged.
+    esac
+done
+exit "$status"

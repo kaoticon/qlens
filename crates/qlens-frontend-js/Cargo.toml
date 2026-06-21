@@ -1,0 +1,22 @@
+[package]
+name = "qlens-frontend-js"
+description = "JavaScript, TypeScript, and TSX frontend lowering source files to qIR"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+qlens-core.workspace = true
+qlens-frontend-common.workspace = true
+qlens-ir.workspace = true
+qlens-kb.workspace = true
+serde.workspace = true
+tree-sitter-javascript.workspace = true
+tree-sitter-typescript.workspace = true
+tree-sitter.workspace = true
+
+[lints]
+workspace = true

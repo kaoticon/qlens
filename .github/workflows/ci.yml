@@ -1,0 +1,174 @@
+name: Community
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      rust: ${{ steps.check.outputs.rust }}
+      full: ${{ steps.check.outputs.full }}
+      packages: ${{ steps.check.outputs.packages }}
+      portable: ${{ steps.check.outputs.portable }}
+      scripts: ${{ steps.check.outputs.scripts }}
+      semver: ${{ steps.check.outputs.semver }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          config: .github/.markdownlint-cli2.jsonc
+          globs: '**/*.md'
+      - id: check
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 -IB .github/check.py
+      - id: tools
+        if: steps.check.outputs.rust == 'true'
+        run: |
+          python3 -IB -c '
+          import os, sys
+          sys.path.insert(0, "scripts")
+          from envfile import read_env
+          cfg = read_env("scripts/builder.env")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              print("deny_version=" + cfg["DENY_VERSION"], file=out)
+          '
+      - name: Activate pinned Rust toolchain
+        if: steps.check.outputs.rust == 'true'
+        run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.check.outputs.rust == 'true'
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        if: steps.check.outputs.rust == 'true'
+        with:
+          tool: cargo-deny@${{ steps.tools.outputs.deny_version }}
+          fallback: none
+      - name: Check formatting, lints, scanner boundary and dependencies
+        if: steps.check.outputs.rust == 'true'
+        env:
+          CARGO_FLAGS: ${{ steps.check.outputs.packages }}
+        run: |
+          set -euo pipefail
+          cargo fmt --all -- --check
+          # shellcheck disable=SC2086
+          cargo clippy --locked $CARGO_FLAGS --all-targets -- -D warnings
+          cargo run --locked -p qlens-scanner-lint -- check --config scanner-lint.toml --baseline scanner-lint-baseline.json
+          cargo deny check
+  test:
+    needs: lint
+    if: needs.lint.outputs.rust == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - id: tools
+        run: |
+          python3 -IB -c '
+          import os, sys
+          sys.path.insert(0, "scripts")
+          from envfile import read_env
+          cfg = read_env("scripts/builder.env")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              print("nextest_version=" + cfg["NEXTEST_VERSION"], file=out)
+          '
+      - name: Activate pinned Rust toolchain
+        run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        with:
+          tool: cargo-nextest@${{ steps.tools.outputs.nextest_version }}
+          fallback: none
+      - name: Run unit, integration and doc tests
+        env:
+          CARGO_FLAGS: ${{ needs.lint.outputs.packages }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          cargo nextest run --locked $CARGO_FLAGS
+          # shellcheck disable=SC2086
+          cargo test --locked $CARGO_FLAGS --doc
+  ids:
+    needs: lint
+    if: needs.lint.outputs.portable == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Activate pinned Rust toolchain
+        run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo test --locked -p qlens-core --test id_stability
+  scripts:
+    needs: lint
+    if: needs.lint.outputs.scripts == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: |
+          python3 -IB -m unittest discover -s scripts
+          python3 -IB -m unittest discover -s scripts/release
+  semver:
+    needs: lint
+    if: needs.lint.outputs.semver == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - id: baseline
+        run: python3 -IB scripts/release/ship.py semver-plan --github-output "$GITHUB_OUTPUT"
+      - name: Activate pinned Rust toolchain
+        if: steps.baseline.outputs.prev_tag != ''
+        run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.baseline.outputs.prev_tag != ''
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        if: steps.baseline.outputs.prev_tag != ''
+        with:
+          tool: cargo-semver-checks@${{ steps.baseline.outputs.semver_checks_version }}
+          fallback: none
+      - name: Check SemVer compatibility against previous tag
+        if: steps.baseline.outputs.prev_tag != ''
+        continue-on-error: ${{ steps.baseline.outputs.blocking != 'true' }}
+        env:
+          PREV_TAG: ${{ steps.baseline.outputs.prev_tag }}
+          CRATES: ${{ steps.baseline.outputs.crates }}
+        run: |
+          set -euo pipefail
+          read -r -a crate_list <<< "$CRATES"
+          pkg_args=()
+          for crate in "${crate_list[@]}"; do
+            pkg_args+=(-p "$crate")
+          done
+          cargo semver-checks check-release --baseline-rev "$PREV_TAG" "${pkg_args[@]}"

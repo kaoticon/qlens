@@ -1,0 +1,117 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/qlens-analysis",
+    "crates/qlens-cli",
+    "crates/qlens-core",
+    "crates/qlens-driver",
+    "crates/qlens-export",
+    "crates/qlens-frontend-common",
+    "crates/qlens-frontend-go",
+    "crates/qlens-frontend-js",
+    "crates/qlens-frontend-python",
+    "crates/qlens-ir",
+    "crates/qlens-kb",
+    "crates/qlens-kb-tool",
+    "crates/qlens-policy",
+    "crates/qlens-purpose",
+    "crates/qlens-qlg",
+    "crates/qlens-remediate",
+    "crates/qlens-scanner-lint",
+    "crates/qlens-trust",
+    "crates/qlens-verify-release",
+]
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = "line-tables-only"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.100.1"
+license = "Apache-2.0"
+repository = "https://github.com/kaoticon/qlens"
+
+[workspace.dependencies]
+anyhow = "1.0"
+aws-lc-rs = { version = "1.18", default-features = false, features = ["non-fips", "alloc", "ring-io"] }
+fips204 = { version = "0.5.2", default-features = false, features = ["ml-dsa-65", "ml-dsa-87"] }
+base64 = "0.23"
+blake3 = "1.8"
+cel = { version = "0.16", default-features = false }
+clap = { version = "4.6", features = ["derive", "env"] }
+dotenvy = "0.15"
+data-encoding = "2.11"
+ecdsa = { version = "0.16", default-features = false, features = ["der", "verifying", "signing", "pem"] }
+ed25519-dalek = { version = "2.2", default-features = false, features = ["std", "pkcs8", "pem"] }
+flate2 = "1.1"
+globset = "0.4"
+ignore = "0.4"
+index_vec = { version = "0.1", features = ["serde"] }
+jsonschema = { version = "0.61", default-features = false }
+lasso = { version = "0.7", features = ["multi-threaded", "serialize"] }
+p256 = { version = "0.13", default-features = false, features = ["std", "ecdsa", "pem"] }
+pem-rfc7468 = "0.7"
+proc-macro2 = { version = "1.0", features = ["span-locations"] }
+proptest = { version = "1.11", default-features = false, features = ["std", "bit-set"] }
+qlens-analysis = { path = "crates/qlens-analysis", version = "0.1.0" }
+qlens-core = { path = "crates/qlens-core", version = "0.1.0" }
+qlens-driver = { path = "crates/qlens-driver", version = "0.1.0" }
+qlens-export = { path = "crates/qlens-export", version = "0.1.0" }
+qlens-frontend-common = { path = "crates/qlens-frontend-common", version = "0.1.0" }
+qlens-frontend-go = { path = "crates/qlens-frontend-go", version = "0.1.0" }
+qlens-frontend-js = { path = "crates/qlens-frontend-js", version = "0.1.0" }
+qlens-frontend-python = { path = "crates/qlens-frontend-python", version = "0.1.0" }
+qlens-ir = { path = "crates/qlens-ir", version = "0.1.0" }
+qlens-kb = { path = "crates/qlens-kb", version = "0.1.0" }
+qlens-policy = { path = "crates/qlens-policy", version = "0.1.0" }
+qlens-purpose = { path = "crates/qlens-purpose", version = "0.1.0" }
+qlens-qlg = { path = "crates/qlens-qlg", version = "0.1.0" }
+qlens-remediate = { path = "crates/qlens-remediate", version = "0.1.0" }
+qlens-trust = { path = "crates/qlens-trust", version = "0.1.0" }
+regex = "1.13"
+saphyr-parser = "0.4"
+schemars = { version = "1.2", default-features = false, features = ["derive", "std"] }
+semver = { version = "1.0", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_jcs = "0.2"
+serde_json = "1.0"
+serde_yml = { package = "serde_norway", version = "0.9.42" }
+sha2 = "0.10"
+sha3 = "0.10"
+syn = { version = "2.0", features = ["full", "visit", "parsing"] }
+sigstore-trust-root = { version = "0.16", default-features = false, features = ["aws-lc-rs"] }
+sigstore-types = { version = "0.16", default-features = false }
+sigstore-verify = { version = "0.16", default-features = false, features = ["aws-lc-rs"] }
+tar = "0.4"
+tempfile = "3.27"
+thiserror = "2.0"
+time = "0.3"
+toml = "0.8"
+tree-sitter = "0.25"
+tree-sitter-go = "0.23"
+tree-sitter-javascript = "0.23"
+tree-sitter-python = "0.23"
+tree-sitter-typescript = "0.23"
+uuid = { version = "1.29", features = ["v5"] }
+x509-parser = "0.16"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+allow_attributes_without_reason = "deny"
+too_many_lines = "warn"
+needless_pass_by_value = "warn"
+redundant_clone = "warn"
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
+uninlined_format_args = "warn"
+manual_let_else = "warn"
+semicolon_if_nothing_returned = "warn"

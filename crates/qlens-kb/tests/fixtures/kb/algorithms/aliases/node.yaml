@@ -1,0 +1,22 @@
+# Breadcrumb: qlens-kb / algorithms/aliases/node.yaml
+ecosystem: node
+maturity: stable
+entries:
+  - match:
+      literal: sha256
+    to:
+      algorithm: sha-256
+    refs:
+      - Node.js node:crypto / W3C WebCrypto
+  - match:
+      literal: sha-256
+    to:
+      algorithm: sha-256
+    refs:
+      - Node.js node:crypto / W3C WebCrypto
+  - match:
+      literal: SHA-256
+    to:
+      algorithm: sha-256
+    refs:
+      - Node.js node:crypto / W3C WebCrypto

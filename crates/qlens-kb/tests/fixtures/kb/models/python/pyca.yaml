@@ -1,0 +1,96 @@
+# Breadcrumb: qlens-kb / models/python/pyca.yaml
+functions:
+  Encrypt:
+    implies: aes
+    operation: encrypt
+    params:
+    - index: 0
+      keyword: key
+      meaning: key
+    symbols:
+    - cryptography.hazmat.primitives.ciphers.algorithms.AES
+library:
+  ecosystem: python
+  internal_packages:
+  - cryptography
+  purl: pkg:pypi/cryptography
+maturity: stable
+model: python-pyca-ciphers
+refs:
+- https://cryptography.io/en/latest/hazmat/primitives/symmetric-encryption/
+types:
+  cryptography.hazmat.primitives.ciphers.Cipher:
+    factory:
+    - params:
+      - index: 0
+        keyword: algorithm
+        kind: descriptor_object
+        meaning: algorithm
+      - index: 1
+        keyword: mode
+        kind: descriptor_object
+        optional: true
+        meaning: mode
+      - index: 2
+        keyword: backend
+        kind: provider_object
+        optional: true
+        meaning: provider
+      returns:
+        binds: this
+      symbol: cryptography.hazmat.primitives.ciphers.Cipher
+      lifecycle: factory
+    methods:
+      decryptor:
+        operation: decrypt
+        reinitializes: true
+        returns:
+          binds: this
+        symbols:
+        - cryptography.hazmat.primitives.ciphers.Cipher.decryptor
+        lifecycle: configure
+      encryptor:
+        operation: encrypt
+        reinitializes: true
+        returns:
+          binds: this
+        symbols:
+        - cryptography.hazmat.primitives.ciphers.Cipher.encryptor
+        lifecycle: configure
+      finalize:
+        operation: encrypt
+        returns:
+          binds: data_out
+        symbols:
+        - cryptography.hazmat.primitives.ciphers.Cipher.finalize
+        - cryptography.hazmat.primitives.ciphers.CipherContext.finalize
+        - cryptography.hazmat.primitives.ciphers.AEADDecryptionContext.finalize
+        - cryptography.hazmat.primitives.ciphers.AEADEncryptionContext.finalize
+        lifecycle: terminal
+      update:
+        operation: encrypt
+        params:
+        - index: 0
+          meaning: data_in
+        returns:
+          binds: data_out
+        symbols:
+        - cryptography.hazmat.primitives.ciphers.Cipher.update
+        - cryptography.hazmat.primitives.ciphers.CipherContext.update
+        - cryptography.hazmat.primitives.ciphers.AEADDecryptionContext.update
+        - cryptography.hazmat.primitives.ciphers.AEADEncryptionContext.update
+        lifecycle: update
+    operation: encrypt
+    operation_from:
+      algorithm_from: algorithm
+  cryptography.hazmat.primitives.ciphers.algorithms.AES:
+    default_lifecycle: parameter_descriptor
+tests:
+- repo: https://github.com/lepture/authlib
+  commit: 549bda30e72d605673f065f4c44b2cead53c6621
+  path: authlib/jose/rfc7518/jwe_algs.py
+  span: L159-L159
+  symbol: cryptography.hazmat.primitives.ciphers.algorithms.AES
+  expected_operation: encrypt
+  expected_algorithm: aes
+  source_sha256: sha256:d51af8f2a134b13c5d1887e3ae18f9c2d1a9215c7951c364102db3cc13c1c079

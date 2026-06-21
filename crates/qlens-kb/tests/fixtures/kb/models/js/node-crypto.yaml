@@ -1,0 +1,69 @@
+# Breadcrumb: qlens-kb / models/js/node-crypto.yaml
+model: js.node.crypto
+library:
+  ecosystem: js
+  purl: pkg:generic/nodejs
+maturity: stable
+refs:
+- https://nodejs.org/api/crypto.html
+types:
+  node:crypto.Hash:
+    factory:
+    - symbol: node:crypto.createHash
+      params:
+      - index: 0
+        meaning: algorithm
+      - index: 1
+        optional: true
+        meaning: options
+      returns:
+        binds: this
+      operation: hash
+      lifecycle: factory
+    - symbol: crypto.createHash
+      params:
+      - index: 0
+        meaning: algorithm
+      - index: 1
+        optional: true
+        meaning: options
+      returns:
+        binds: this
+      operation: hash
+      lifecycle: factory
+    methods:
+      update:
+        symbols:
+        - node:crypto.Hash.update
+        params:
+        - index: 0
+          meaning: data_in
+        - index: 1
+          optional: true
+          meaning: input_encoding
+        returns:
+          binds: this
+        lifecycle: update
+      digest:
+        symbols:
+        - node:crypto.Hash.digest
+        operation: hash
+        returns:
+          binds: data_out
+        params:
+        - index: 0
+          optional: true
+          meaning: output_encoding
+        lifecycle: terminal
+    operation: hash
+    operation_from:
+      algorithm_from: algorithm
+tests:
+- repo: https://github.com/actualbudget/actual
+  commit: 2add1b4513b3a151c39e0162c0b3a683ece79142
+  path: packages/sync-server/src/util/hash.ts
+  span: L4-L4
+  symbol: node:crypto.createHash
+  expected_operation: hash
+  expected_algorithm: sha-256
+  source_sha256: sha256:cfe4101e6029479d44b0e64d3a72c1e7d21178edaba1316d8e8f19c66ac0b31a

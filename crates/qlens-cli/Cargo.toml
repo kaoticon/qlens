@@ -1,0 +1,31 @@
+# Breadcrumb: crates/qlens-cli/Cargo.toml
+[package]
+name = "qlens-cli"
+description = "QLens Community command-line interface"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "qlens"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+qlens-driver.workspace = true
+qlens-export.workspace = true
+qlens-kb = { workspace = true, features = ["verify"] }
+qlens-trust.workspace = true
+qlens-qlg.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+qlens-core.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,27 @@
+name: Feature request
+description: Propose a generic scanner capability, format improvement, or documentation update.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cryptographic API models, aliases, policies, recipes, and stdlib sinks belong in `kaoticon/qlens-kb`.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: Describe the missing generic capability or friction you encountered.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Outline the minimal design and how it preserves the scanner/KB boundary.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional notes on other approaches or KB-only solutions.

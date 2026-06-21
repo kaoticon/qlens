@@ -1,0 +1,49 @@
+name: QLens scan
+description: Verify the pinned Community release and scan source without modifying the checkout.
+inputs:
+  path:
+    description: Source path within the checked-out workspace
+    default: "."
+    required: false
+  fail-on:
+    description: Optional gate threshold (disallowed, deprecated or needs-review)
+    required: false
+  version:
+    description: Optional plain SemVer 2.0 release tag selecting action/releases/<version>.env instead of action/release.env
+    required: false
+  archive-sha256:
+    description: Optional expected raw lowercase SHA-256 of the scanner release archive (cross-checked against the policy pin)
+    required: false
+  provenance-sha256:
+    description: Optional expected raw lowercase SHA-256 of the SLSA provenance statement (cross-checked against the policy pin)
+    required: false
+  kb-sha256:
+    description: Optional expected raw lowercase SHA-256 of the KB base archive (cross-checked against the policy pin)
+    required: false
+outputs:
+  report:
+    description: Absolute path of the QLG JSON report on this runner
+    value: ${{ steps.scan.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      id: runtime
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version-file: ${{ github.action_path }}/../.python-version
+        update-environment: false
+    - name: Verify release and scan
+      id: scan
+      shell: bash
+      env:
+        PYTHON: ${{ steps.runtime.outputs.python-path }}
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        QLENS_ACTION_VERSION: ${{ inputs.version }}
+        QLENS_ACTION_ARCHIVE_SHA256: ${{ inputs.archive-sha256 }}
+        QLENS_ACTION_PROVENANCE_SHA256: ${{ inputs.provenance-sha256 }}
+        QLENS_ACTION_KB_SHA256: ${{ inputs.kb-sha256 }}
+      run: |
+        set -euo pipefail
+        "$PYTHON" -IB "$GITHUB_ACTION_PATH/../scripts/release/verify.py" scan

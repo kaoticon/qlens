@@ -1,0 +1,44 @@
+model: go-sha
+library:
+  ecosystem: go
+  purl: pkg:golang/crypto@latest
+maturity: stable
+refs:
+- https://pkg.go.dev/crypto/sha1
+- https://pkg.go.dev/crypto/sha256
+functions:
+  crypto/sha1.Sum:
+    symbols:
+    - crypto/sha1.Sum
+    operation: hash
+    implies: sha-1
+    params:
+    - index: 0
+      meaning: data_in
+    lifecycle: one_shot
+  crypto/sha256.Sum256:
+    symbols:
+    - crypto/sha256.Sum256
+    operation: hash
+    implies: sha-256
+    params:
+    - index: 0
+      meaning: data_in
+    lifecycle: one_shot
+tests:
+- repo: https://github.com/caddyserver/caddy
+  commit: 16618f454ca6f78f37dfd85a90573d8ffd43c1c8
+  path: caddytest/integration/reverseproxy_test.go
+  span: L1288-L1288
+  symbol: crypto/sha1.Sum
+  expected_operation: hash
+  expected_algorithm: sha-1
+  source_sha256: sha256:ca23d372ca1f0661fb56b5575ea00d2809da785e365a80f3b85d5bb716c458b7
+- repo: https://github.com/go-gitea/gitea
+  commit: 47f627870da5f2cb1c4ba4d1d5a6e1232c925679
+  path: modules/secret/secret.go
+  span: L59-L59
+  symbol: crypto/sha256.Sum256
+  expected_operation: hash
+  expected_algorithm: sha-256
+  source_sha256: sha256:31beefeef728acaaf87efea669cf2dcc1b7b9094d6eab628e8a965ad0413c7b3

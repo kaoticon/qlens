@@ -1,0 +1,38 @@
+# Breadcrumb: crates/qlens-kb-tool/Cargo.toml — Knowledge Base packaging, formatting, schema, and signing CLI manifest.
+[package]
+name = "qlens-kb-tool"
+description = "Maintenance CLI (xtask) for Knowledge Base packaging, formatting, schema checks, and release signing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "xtask"
+path = "src/main.rs"
+
+[features]
+default = []
+schema = ["qlens-kb/schema"]
+signing = ["dep:qlens-trust", "qlens-trust/signing", "dep:base64", "dep:tar"]
+
+[dependencies]
+base64 = { workspace = true, optional = true }
+clap.workspace = true
+data-encoding.workspace = true
+qlens-core.workspace = true
+qlens-kb = { workspace = true, features = ["verify"] }
+qlens-trust = { workspace = true, optional = true }
+regex.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tar = { workspace = true, optional = true }
+tempfile.workspace = true
+
+[dev-dependencies]
+serde_jcs.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,28 @@
+# Breadcrumb: crates/qlens-driver/Cargo.toml
+[package]
+name = "qlens-driver"
+description = "Shared QLens source discovery, scan orchestration, gating, export and explanation driver"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+dotenvy.workspace = true
+ignore.workspace = true
+qlens-analysis.workspace = true
+qlens-core.workspace = true
+qlens-export.workspace = true
+qlens-kb = { workspace = true, features = ["verify"] }
+qlens-policy.workspace = true
+qlens-qlg.workspace = true
+qlens-remediate.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

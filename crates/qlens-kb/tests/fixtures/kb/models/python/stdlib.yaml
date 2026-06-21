@@ -1,0 +1,163 @@
+# Breadcrumb: qlens-kb / models/python/stdlib.yaml
+- model: python-stdlib-hashlib
+  required_module: hashlib
+  library:
+    ecosystem: python
+    purl: pkg:pypi/python@3.12
+  maturity: stable
+  refs:
+  - https://docs.python.org/3/library/hashlib.html
+  functions:
+    hashlib.sha1:
+      symbols:
+      - hashlib.sha1
+      operation: hash
+      implies: sha-1
+      returns:
+        type: hashlib._Hash
+      params:
+      - index: 0
+        keyword: string
+        optional: true
+        meaning: data_in
+      - keyword: usedforsecurity
+        optional: true
+        meaning: used_for_security
+      lifecycle: factory
+    hashlib.sha256:
+      symbols:
+      - hashlib.sha256
+      operation: hash
+      implies: sha-256
+      returns:
+        type: hashlib._Hash
+      params:
+      - index: 0
+        keyword: string
+        optional: true
+        meaning: data_in
+      - keyword: usedforsecurity
+        optional: true
+        meaning: used_for_security
+      lifecycle: factory
+  types:
+    hashlib._Hash:
+      methods:
+        update:
+          symbols:
+          - hashlib._Hash.update
+          params:
+          - index: 0
+            keyword: data
+            meaning: data_in
+          lifecycle: update
+        digest:
+          symbols:
+          - hashlib._Hash.digest
+          - hashlib._Hash.hexdigest
+          operation: hash
+          lifecycle: terminal
+  tests:
+  - repo: https://github.com/lepture/authlib
+    commit: 549bda30e72d605673f065f4c44b2cead53c6621
+    path: authlib/oauth1/rfc5849/client_auth.py
+    span: L148-L148
+    symbol: hashlib.sha1
+    expected_operation: hash
+    expected_algorithm: sha-1
+    source_sha256: sha256:b5e3ff6a0b2b73fb040ca00ab581a92ef18d0ac8d55fb9f5c67e7da0b95cc722
+  - repo: https://github.com/lepture/authlib
+    commit: 549bda30e72d605673f065f4c44b2cead53c6621
+    path: authlib/jose/rfc7517/base_key.py
+    span: L109-L109
+    symbol: hashlib.sha256
+    expected_operation: hash
+    expected_algorithm: sha-256
+    source_sha256: sha256:50258cbd09637ced9827b7e4715c031764d20927a01ccfc0235e0a66cc4474af
+- model: python-stdlib-hmac
+  required_module: hmac
+  library:
+    ecosystem: python
+    purl: pkg:pypi/python@3.12
+  maturity: stable
+  refs:
+  - https://docs.python.org/3/library/hmac.html
+  functions:
+    hmac.new:
+      symbols:
+      - hmac.new
+      params:
+      - index: 0
+        keyword: key
+        meaning: key
+      - index: 1
+        keyword: msg
+        optional: true
+        meaning: data_in
+      - index: 2
+        keyword: digestmod
+        meaning: hash
+      operation: mac
+      implies: hmac
+      returns:
+        type: hmac.HMAC
+      lifecycle: factory
+  types:
+    hmac.HMAC:
+      methods:
+        update:
+          symbols:
+          - hmac.HMAC.update
+          params:
+          - index: 0
+            keyword: msg
+            meaning: data_in
+          lifecycle: update
+        digest:
+          symbols:
+          - hmac.HMAC.digest
+          - hmac.HMAC.hexdigest
+          operation: mac
+          implies: hmac
+          returns:
+            binds: mac_tag
+          lifecycle: terminal
+      implies: hmac
+      operation: mac
+      operation_from:
+        key_from: key
+  tests:
+  - repo: https://github.com/lepture/authlib
+    commit: 549bda30e72d605673f065f4c44b2cead53c6621
+    path: authlib/oauth1/rfc5849/signature.py
+    span: L279-L279
+    symbol: hmac.new
+    expected_operation: mac
+    expected_algorithm: hmac
+    source_sha256: sha256:82e01b756d15b0f8d9e55d77cff10498b9e225cb9d4f4eb1c73f677290ba37bd
+- functions:
+    secrets.compare_digest:
+      operation: mac_verify
+      params:
+      - index: 0
+        meaning: data_in
+      - index: 1
+        meaning: data_in
+      symbols:
+      - secrets.compare_digest
+  library:
+    ecosystem: python
+    purl: pkg:pypi/python@3.12
+  maturity: experimental
+  model: python-stdlib-secrets-comparison
+  refs:
+  - https://docs.python.org/3/library/secrets.html#secrets.compare_digest
+  required_module: secrets
+  tests:
+  - commit: 549bda30e72d605673f065f4c44b2cead53c6621
+    expected_operation: mac_verify
+    path: authlib/oauth1/rfc5849/models.py
+    repo: https://github.com/lepture/authlib
+    span: L121-L121
+    symbol: secrets.compare_digest
+    source_sha256: sha256:dd77c08500aaeb4cd9cccc8ace87cbc90763b00658273c9c7439786ca5fea161

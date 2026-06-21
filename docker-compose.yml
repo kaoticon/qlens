@@ -1,0 +1,19 @@
+services:
+  builder:
+    build:
+      context: .
+      target: builder
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - .:/workspace:ro
+      - target:/build
+      - registry:/usr/local/cargo/registry
+      - advisories:/usr/local/cargo/advisory-dbs
+volumes:
+  target:
+  registry:
+  advisories:

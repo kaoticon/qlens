@@ -1,0 +1,46 @@
+# Breadcrumb: crates/qlens-trust/Cargo.toml — Sigstore keyless and ML-DSA trust verification crate manifest.
+[package]
+name = "qlens-trust"
+description = "Sigstore keyless bundle verifier, ML-DSA post-quantum co-signature verifier, and release-archive verifier"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/qlens-trust"
+keywords = ["sigstore", "ml-dsa", "post-quantum", "verification", "cryptography"]
+categories = ["cryptography", "development-tools"]
+
+[features]
+default = []
+# Signing helpers (key derivation and payload signing) are excluded from default builds.
+signing = ["fips204/default-rng"]
+
+[dependencies]
+# Keep the provider feature set explicit for the verification library.
+aws-lc-rs.workspace = true
+base64.workspace = true
+data-encoding.workspace = true
+dotenvy.workspace = true
+ecdsa.workspace = true
+ed25519-dalek.workspace = true
+fips204.workspace = true
+p256.workspace = true
+pem-rfc7468.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_jcs.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sha3.workspace = true
+sigstore-trust-root.workspace = true
+sigstore-types.workspace = true
+sigstore-verify.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+fips204 = { workspace = true, features = ["default-rng", "acvp-internal"] }
+
+[lints]
+workspace = true

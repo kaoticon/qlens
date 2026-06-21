@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a bug in QLens Community scanning, output validation, or CLI behavior.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report suspected security vulnerabilities here. Use [GitHub private vulnerability reporting](https://github.com/kaoticon/qlens/security/advisories/new) instead (see `SECURITY.md`).
+  - type: input
+    id: version
+    attributes:
+      label: QLens version or commit
+      placeholder: e.g. 0.1.0 or commit SHA
+    validations:
+      required: true
+  - type: input
+    id: kb
+    attributes:
+      label: Knowledge base version or digest
+      placeholder: e.g. 1.0.0 or sha256:...
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system and architecture
+      options:
+        - Linux x86_64
+        - Linux aarch64
+        - macOS aarch64
+        - macOS x86_64
+        - Windows x86_64
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Command run and a redacted or public upstream snippet (repo URL, commit SHA, file path, line range).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+      description: Include relevant exit code and diagnostic output with sensitive paths removed.
+    validations:
+      required: true

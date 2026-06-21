@@ -1,0 +1,66 @@
+# Breadcrumb: qlens-kb / models/go/crypto.yaml
+model: go-crypto
+library:
+  ecosystem: go
+  purl: pkg:golang/crypto@latest
+maturity: stable
+refs:
+- https://pkg.go.dev/crypto/sha256
+functions:
+  crypto/sha256.Sum256:
+    symbols:
+    - crypto/sha256.Sum256
+    operation: hash
+    implies: sha-256
+    params:
+    - index: 0
+      meaning: data_in
+    lifecycle: one_shot
+  crypto.SHA256.New:
+    implies: sha-256
+    return_consumers:
+      hash.Hash.Sum:
+        operation: hash
+      hash.Hash.Write:
+        operation: hash
+        lifecycle: update
+    returns:
+      type: hash.Hash
+    symbols:
+    - crypto.SHA256.New
+    - crypto.SHA256.New224
+    lifecycle: parameter_descriptor
+  io.MultiWriter:
+    return_consumers:
+      io.MultiWriter.Write:
+        operation: unknown
+        lifecycle: update
+    returns:
+      type: io.MultiWriter
+    symbols:
+    - io.MultiWriter
+    lifecycle: unknown
+tests:
+- repo: https://github.com/go-gitea/gitea
+  commit: 47f627870da5f2cb1c4ba4d1d5a6e1232c925679
+  path: modules/secret/secret.go
+  span: L59-L59
+  symbol: crypto/sha256.Sum256
+  expected_operation: hash
+  expected_algorithm: sha-256
+  source_sha256: sha256:31beefeef728acaaf87efea669cf2dcc1b7b9094d6eab628e8a965ad0413c7b3
+- commit: 47f627870da5f2cb1c4ba4d1d5a6e1232c925679
+  expected_operation: unknown
+  path: services/webhook/deliver.go
+  repo: https://github.com/go-gitea/gitea
+  span: L102-L102
+  symbol: io.MultiWriter
+  source_sha256: sha256:39850d755d00753fa41523290c698b794499a0573f363ea14449ff9f28c14c26
+- commit: f44d03d253a1503e51b059ca880867c51d878242
+  expected_algorithm: sha-256
+  expected_operation: unknown
+  path: ssh/kex.go
+  repo: https://github.com/golang/crypto
+  span: L512-L512
+  symbol: crypto.SHA256.New
+  source_sha256: sha256:0aed5134fc6e67e02fd40eca62a70547dee4d9317dffb3eff0e35052b5c39661

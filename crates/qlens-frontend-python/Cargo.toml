@@ -1,0 +1,20 @@
+[package]
+name = "qlens-frontend-python"
+description = "Python tree-sitter frontend lowering to qIR"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+qlens-core.workspace = true
+qlens-frontend-common.workspace = true
+qlens-ir.workspace = true
+qlens-kb.workspace = true
+tree-sitter-python.workspace = true
+tree-sitter.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+policy: hygiene
+version: 1.0.0
+maturity: stable
+rules:
+- id: weak-hash
+  match: u.algorithm.id == "sha-1"
+  verdict: disallowed
+  rationale: This digest lacks collision resistance.
+  remediation:
+  - kb:recipe/sha1-to-sha256

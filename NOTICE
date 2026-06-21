@@ -1,0 +1,51 @@
+QLens Community
+Copyright 2026 Kaoticon
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository vendors third-party JSON Schemas under crates/qlens-export/src/
+for offline validation of exported reports. They are listed below with their
+upstream identifiers and governing terms:
+
+1. CycloneDX Bill of Materials Standard JSON Schema (1.6)
+   File: crates/qlens-export/src/cyclonedx-1.6.schema.json
+   $id: http://cyclonedx.org/schema/bom-1.6.schema.json
+   Source: OWASP Foundation / Ecma International (ECMA-424), CycloneDX Specification
+   https://github.com/CycloneDX/specification
+   License: Apache License, Version 2.0
+
+2. CycloneDX Bill of Materials Standard JSON Schema (1.7)
+   File: crates/qlens-export/src/cyclonedx-1.7.schema.json
+   $id: http://cyclonedx.org/schema/bom-1.7.schema.json
+   Source: OWASP Foundation / Ecma International (ECMA-424), CycloneDX Specification
+   https://github.com/CycloneDX/specification
+   License: Apache License, Version 2.0
+
+3. CycloneDX Cryptographic Algorithm Family Definitions JSON Schema
+   File: crates/qlens-export/src/cryptography-defs.schema.json
+   $id: http://cyclonedx.org/schema/cryptography-defs.schema.json
+   Source: OWASP Foundation / Ecma International (ECMA-424), CycloneDX Specification
+   https://github.com/CycloneDX/specification
+   License: Apache License, Version 2.0
+
+4. JSON Signature Format (JSF) JSON Schema (0.82)
+   File: crates/qlens-export/src/jsf-0.82.schema.json
+   $id: http://cyclonedx.org/schema/jsf-0.82.schema.json
+   Source: CycloneDX Specification distribution
+   https://github.com/CycloneDX/specification
+   License: Apache License, Version 2.0
+
+5. SPDX License List JSON Schema
+   File: crates/qlens-export/src/spdx.schema.json
+   $id: http://cyclonedx.org/schema/spdx.schema.json
+   Source: CycloneDX Specification distribution
+   https://github.com/CycloneDX/specification
+   License: Apache License, Version 2.0
+
+6. Static Analysis Results Interchange Format (SARIF) Version 2.1.0 Errata 01 JSON Schema
+   File: crates/qlens-export/src/sarif_schema.json
+   $id: https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json
+   SHA-256: c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e
+   Copyright: OASIS Open. All Rights Reserved.
+   Terms: OASIS IPR Policy (reproduced verbatim without modification from the OASIS standard)
+   https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json

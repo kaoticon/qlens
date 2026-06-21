@@ -1,0 +1,11 @@
+# QLens > Scanner runtime (docs/runtime.md)
+# The build context contains only the trusted Linux executable.
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS release
+RUN groupadd --gid 10001 qlens \
+    && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin qlens
+WORKDIR /repo
+COPY --chmod=0555 qlens /usr/local/bin/qlens
+USER 10001:10001
+RUN --network=none /usr/local/bin/qlens --version
+ENTRYPOINT ["/usr/local/bin/qlens"]
+CMD ["scan"]

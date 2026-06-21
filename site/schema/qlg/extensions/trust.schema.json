@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qlens.kaoticon.com/schema/qlg/extensions/trust.schema.json",
+  "title": "QLG com.kaoticon.qlens.trust Extension",
+  "description": "Schema for the extensions[\"com.kaoticon.qlens.trust\"] payload recording KB signature verification and offline-trust metadata.",
+  "type": "object",
+  "properties": {
+    "pq_signature": {
+      "type": "string",
+      "minLength": 1
+    },
+    "allow_classical_pinned_keys": {
+      "type": "boolean"
+    },
+    "kb_allow_unsigned": {
+      "type": "boolean"
+    },
+    "pull": {
+      "type": "boolean"
+    },
+    "direct_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

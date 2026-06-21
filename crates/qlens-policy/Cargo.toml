@@ -1,0 +1,23 @@
+[package]
+name = "qlens-policy"
+description = "Conservative evaluation of direct-call hygiene rules"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+cel.workspace = true
+qlens-core.workspace = true
+qlens-kb.workspace = true
+qlens-qlg.workspace = true
+serde_jcs.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

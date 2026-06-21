@@ -1,0 +1,9 @@
+# QLens / Community / Scan staged source files
+- id: qlens-scan
+  name: QLens Community policy check
+  entry: scripts/release/scan-staged
+  language: script
+  files: '(?i)\.(py|go|js|mjs|cjs|ts|tsx|mts|cts)$'
+  types: [file]
+  require_serial: true
+  stages: [pre-commit]

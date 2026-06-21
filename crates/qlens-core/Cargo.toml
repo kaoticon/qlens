@@ -1,0 +1,33 @@
+[package]
+name = "qlens-core"
+description = "Core primitive types, stable IDs, Value<T>, confidence, and derivation for qlens"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/qlens-core"
+keywords = ["cryptography", "static-analysis", "cbom", "qlg", "security"]
+categories = ["cryptography", "development-tools"]
+
+[features]
+default = []
+schema = ["dep:schemars"]
+
+[dependencies]
+blake3.workspace = true
+data-encoding.workspace = true
+lasso.workspace = true
+regex.workspace = true
+schemars = { workspace = true, optional = true }
+serde.workspace = true
+serde_jcs.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

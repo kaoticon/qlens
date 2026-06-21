@@ -1,0 +1,16 @@
+[package]
+name = "qlens-purpose"
+description = "Local evidence and quantum exposure classification"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+qlens-core.workspace = true
+qlens-kb.workspace = true
+qlens-qlg.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,51 @@
+[advisories]
+version = 2
+yanked = "deny"
+unmaintained = "workspace"
+
+ignore = [
+    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint@0.5.5: pinned by elliptic-curve 0.13.8 (no 0.5.x patch); no remote timing oracle in offline artifact inspection, local CLI signing, or public-key verification; review by 2027-03-01" },
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek@4.1.3: AVX-512 backend is gated on #[cfg(nightly)] in build.rs and compiled out on pinned stable Rust 1.100.1; review by 2027-03-01" },
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.8
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+
+[bans]
+multiple-versions = "deny"
+wildcards = "warn"
+allow-wildcard-paths = true
+highlight = "all"
+skip = [
+    # Transitive duplicates retained across upstream crates in Cargo.lock.
+    { crate = "bit-set@0.8.0", reason = "pinned by fancy-regex 0.20 and proptest 1.11; antlr4rust 0.6 uses 0.11" },
+    { crate = "bit-vec@0.8.0", reason = "pinned by bit-set 0.8 and proptest 1.11; bit-set 0.11 uses 0.10" },
+    { crate = "cpufeatures@0.2.17", reason = "pinned by curve25519-dalek 4.1, keccak 0.1, and sha2 0.10; blake3 1.8 uses 0.3" },
+    { crate = "getrandom@0.2.17", reason = "pinned by rand_core 0.6 and ring 0.17" },
+    { crate = "getrandom@0.3.4", reason = "pinned by ahash 0.8, jsonschema 0.61, and rand_core 0.9; tempfile 3.27 uses 0.4" },
+    { crate = "hashbrown@0.14.5", reason = "pinned by dashmap 6.2 and lasso 0.7; indexmap 2.14 uses 0.17" },
+    { crate = "r-efi@5.3.0", reason = "pinned by getrandom 0.3; getrandom 0.4 uses 6.0" },
+    { crate = "ryu-js@0.2.2", reason = "pinned by serde_jcs 0.2; serde_json_canonicalizer 0.4 uses 1.0" },
+    { crate = "syn@2.0.119", reason = "pinned by derive crates and qlens-scanner-lint; serde/clap/thiserror-impl use 3.0" },
+    { crate = "thiserror@1.0.69", reason = "pinned by x509-parser 0.16 and asn1-rs 0.6; workspace uses 2.0" },
+    { crate = "thiserror-impl@1.0.69", reason = "pinned by thiserror 1.0; workspace uses 2.0" },
+    { crate = "untrusted@0.7.1", reason = "pinned by aws-lc-rs 1.19; ring 0.17 and rustls-webpki 0.103 use 0.9" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

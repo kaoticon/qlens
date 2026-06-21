@@ -1,0 +1,6 @@
+*
+!scripts/
+scripts/*
+!scripts/builder.env
+!rust-toolchain.toml
+!.python-version
